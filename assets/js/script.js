@@ -355,6 +355,42 @@
   },
 ];
 
+/* Demo FAQ data (contact.html) */
+const demoFAQs = [
+  {
+    question: "How do I add money to my wallet?",
+    answer: "You can add money through various payment methods including bKash, Nagad, and bank transfers. Go to Add Money section and choose your preferred payment method."
+  },
+  {
+    question: "What are your business hours?",
+    answer: "We provide support from 9:00 AM to 12:00 AM (GMT+6) every day of the week. For urgent support, use our Telegram or WhatsApp channels."
+  },
+  {
+    question: "How long does order processing take?",
+    answer: "Most orders are processed within 5-10 minutes. For instant top-ups, you'll receive confirmation immediately after payment."
+  },
+  {
+    question: "What if my diamonds don't arrive?",
+    answer: "If your order is delayed, contact our support team immediately. Have your Order ID and Player ID ready. We'll resolve it quickly."
+  },
+  {
+    question: "Can I cancel or refund my order?",
+    answer: "Refunds depend on order status. If your order hasn't been processed yet, you can request a refund. Contact support with your Order ID."
+  },
+  {
+    question: "Is my payment information secure?",
+    answer: "Yes, all payments are encrypted and processed securely. We never store your payment details. Your security is our priority."
+  },
+  {
+    question: "Do you support international payments?",
+    answer: "Currently, we support Bangladeshi payment methods (bKash, Nagad, bank transfers). International support coming soon."
+  },
+  {
+    question: "What if I face a technical issue?",
+    answer: "Contact our technical support team via Telegram or WhatsApp. Provide details about the issue and we'll resolve it within 24 hours."
+  }
+];
+
   /* ----------------------------------------------------------------------
      3. Notice banner dismissal
      ---------------------------------------------------------------------- */
@@ -1212,6 +1248,68 @@ function initOrdersPage() {
   renderOrders(filteredOrders);
 }
 
+/**
+ * Initializes the contact page functionality
+ */
+function initContactPage() {
+  const faqContainer = document.getElementById("faqContainer");
+  if (!faqContainer) return;
+
+  faqContainer.innerHTML = demoFAQs
+    .map(
+      (faq, index) => `
+      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <button type="button" class="w-full px-6 py-4 text-left hover:bg-slate-50 transition-colors faq-toggle" data-index="${index}">
+          <div class="flex items-center justify-between gap-4">
+            <p class="font-semibold text-slate-900">${faq.question}</p>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 shrink-0 transform transition-transform faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </button>
+        <div class="hidden overflow-hidden faq-content">
+          <div class="px-6 py-4 border-t border-slate-100 text-sm text-slate-600">
+            ${faq.answer}
+          </div>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  // FAQ toggle click handlers_
+  document.querySelectorAll(".faq-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const content = btn.parentElement.querySelector(".faq-content");
+      const icon = btn.querySelector(".faq-icon");
+      const isOpen = !content.classList.contains("hidden");
+
+      // Close all other FAQs_
+      document.querySelectorAll(".faq-content").forEach((c) => c.classList.add("hidden"));
+      document.querySelectorAll(".faq-icon").forEach((i) => i.classList.remove("rotate-180"));
+
+      // Toggle current FAQ_
+      if (!isOpen) {
+        content.classList.remove("hidden");
+        icon.classList.add("rotate-180");
+      }
+    });
+});
+
+// Contact form submission_
+document.getElementById("contactForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  console.info("[demo] Contact form submitted", {
+    name: document.getElementById("contactName").value,
+    email: document.getElementById("contactEmail").value,
+    phone: document.getElementById("contactPhone").value,
+    subject: document.getElementById("contactSubject").value,
+    message: document.getElementById("contactMessage").value,
+  });
+  alert("Thanks! We'll get back to you soon.");
+  e.target.reset();
+});
+}
 
   /* ----------------------------------------------------------------------
      Bootstrapping
@@ -1235,5 +1333,6 @@ function initOrdersPage() {
     initTransactionsPage();
     initAddMoneyPage();
     initOrdersPage();
+    initContactPage();
   });
 })();

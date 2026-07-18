@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<!-- skill:chrome -->
+<style>
+/* Credit line — bottom-right */
+.design-ui-credit {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  font: 11px/1 system-ui, sans-serif;
+  color: rgba(128,128,128,0.5);
+  pointer-events: none;
+  z-index: 2147483647;
+  transition: opacity 0.4s ease;
+  user-select: none;
+  letter-spacing: 0.02em;
+}
+
+/* Hide chrome on touch devices */
+@media (hover: none) {
+  .design-ui-credit { display: none; }
+}
+
+/* Print fixes */
+@media print {
+  * {
+    transition: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .design-ui-credit { display: none !important; }
+}
+
+</style>
+<script>
+(function () {
+    // Design-ui pages are single compositions, so the whole body is editable.
+    function markEditable() {
+        document.body.classList.add('artifact-editable');
+    }
+
+    // Credit badge with idle-fade. Hover devices only.
+    function initChromeUI() {
+        if (!matchMedia('(hover: hover)').matches) return;
+
+        var credit = document.createElement('div');
+        credit.className = 'design-ui-credit';
+        credit.setAttribute('aria-hidden', 'true');
+        credit.innerHTML = '\u{1F49C} by ClickUp Brain';
+        document.body.appendChild(credit);
+
+        var timer = null;
+        var fade = function (out) { credit.style.opacity = out ? '0' : ''; };
+        fade(true);
+        var show = function () {
+            fade(false);
+            clearTimeout(timer);
+            timer = setTimeout(function () { fade(true); }, 3000);
+        };
+        document.addEventListener('mousemove', show);
+        show();
+    }
+
+    function init() {
+        markEditable();
+        initChromeUI();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
+</script>
+<!-- /skill:chrome -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= HERO ============================= -->
+  <section class="bg-gradient-to-r from-brand-navy to-brand-navyLight py-12 sm:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <h1 class="font-display font-bold text-3xl sm:text-4xl text-white mb-3">Contact Us</h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+        We're here to help. Reach out for any questions, concerns, or assistance you need.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================= MAIN CONTENT ============================= -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+
+    <!-- Quick Contact Channels -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+      <!-- Telegram -->
+      <a href="#" class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md hover:border-cyan-400 transition-all group">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 group-hover:bg-sky-200 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 10.3l-2.3 10.8c-.2.8-.7.9-1.4.6l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.2 5.8-5.2c.3-.3 0-.4-.4-.2l-7.2 4.5-3.1-.9c-.7-.2-.7-.7.2-1l12.1-4.6c.6-.2 1.1.1 1 1z"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-slate-900 text-sm">Telegram</p>
+            <p class="text-xs text-slate-500">24/7 Live Support</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- WhatsApp -->
+      <a href="#" class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md hover:border-green-400 transition-all group">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0 group-hover:bg-green-200 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 2h-11C5.1 2 4 3.1 4 4.5v15C4 20.9 5.1 22 6.5 22h11c1.4 0 2.5-1.1 2.5-2.5v-15C20 3.1 18.9 2 17.5 2zm-6 16.3l-4-2.3 7.8-8.8 4 2.3-7.8 8.8z"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-slate-900 text-sm">WhatsApp</p>
+            <p class="text-xs text-slate-500">Quick Response</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Email -->
+      <a href="mailto:support@aliftopup.com" class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md hover:border-orange-400 transition-all group">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 group-hover:bg-orange-200 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m2 6 10 7 10-7" /></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-slate-900 text-sm">Email</p>
+            <p class="text-xs text-slate-500">support@aliftopup.com</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Hours -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 group">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-slate-900 text-sm">Business Hours</p>
+            <p class="text-xs text-slate-500">9 AM - 12 AM Daily</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-column layout: Contact Form + Info -->
+    <div class="grid lg:grid-cols-3 gap-8">
+
+      <!-- Contact Form -->
+      <section class="lg:col-span-2">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-display font-bold text-lg text-slate-900 mb-6">Send us a Message</h2>
+
+          <form id="contactForm" class="space-y-5">
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="contactName" class="block text-sm font-semibold text-slate-700 mb-2">Full Name</label>
+                <input type="text" id="contactName" name="name" placeholder="Your name" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
+              </div>
+              <div>
+                <label for="contactEmail" class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
+                <input type="email" id="contactEmail" name="email" placeholder="your@email.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
+              </div>
+            </div>
+
+            <div>
+              <label for="contactPhone" class="block text-sm font-semibold text-slate-700 mb-2">Phone Number</label>
+              <input type="tel" id="contactPhone" name="phone" placeholder="01XXXXXXXXX" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
+            </div>
+
+            <div>
+              <label for="contactSubject" class="block text-sm font-semibold text-slate-700 mb-2">Subject</label>
+              <select id="contactSubject" name="subject" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                <option value="">Select a subject</option>
+                <option value="order-issue">Order Issue</option>
+                <option value="payment">Payment Problem</option>
+                <option value="general-inquiry">General Inquiry</option>
+                <option value="technical">Technical Support</option>
+                <option value="feedback">Feedback</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="contactMessage" class="block text-sm font-semibold text-slate-700 mb-2">Message</label>
+              <textarea id="contactMessage" name="message" placeholder="Tell us how we can help..." rows="5" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-3 transition-colors">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Sidebar: Business Info -->
+      <aside class="space-y-6">
+        <!-- Business Info Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+          <h3 class="font-display font-bold text-slate-900 mb-4">Get In Touch</h3>
+          
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Email</p>
+              <a href="mailto:support@aliftopup.com" class="text-brand-red font-semibold hover:underline">support@aliftopup.com</a>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Operating Hours</p>
+              <p class="text-sm text-slate-700">9:00 AM - 12:00 AM (GMT+6)</p>
+              <p class="text-sm text-slate-600">7 days a week</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-2">Join Our Community</p>
+              <a href="#" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-red hover:underline">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 10.3l-2.3 10.8c-.2.8-.7.9-1.4.6l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.2 5.8-5.2c.3-.3 0-.4-.4-.2l-7.2 4.5-3.1-.9c-.7-.2-.7-.7.2-1l12.1-4.6c.6-.2 1.1.1 1 1z"/></svg>
+                Telegram Group
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Support Callout -->
+        <div class="bg-brand-red/10 border border-brand-red/20 rounded-xl p-5">
+          <p class="text-xs text-brand-red uppercase font-semibold mb-2">Need Immediate Help?</p>
+          <p class="text-sm text-slate-700 mb-3">For urgent support, use our instant messaging channels for faster response.</p>
+          <div class="flex gap-2">
+            <a href="#" class="flex-1 text-xs font-semibold text-brand-red hover:bg-brand-red/5 rounded px-2.5 py-1.5 transition-colors">Telegram</a>
+            <a href="#" class="flex-1 text-xs font-semibold text-brand-red hover:bg-brand-red/5 rounded px-2.5 py-1.5 transition-colors">WhatsApp</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FAQ Section -->
+    <section class="mt-16">
+      <h2 class="font-display font-bold text-2xl text-slate-900 mb-2">Frequently Asked Questions</h2>
+      <p class="text-slate-600 mb-8">Find quick answers to common questions</p>
+
+      <div id="faqContainer" class="space-y-3">
+        <!-- FAQ items injected by script.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>
