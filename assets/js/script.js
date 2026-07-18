@@ -295,6 +295,66 @@
     },
   ];
 
+  /*----------------------------------------------------------------------
+    Orders Demo Data
+  -----------------------------------------------------------------------*/ 
+  const demoOrders = [
+  {
+    id: "328033",
+    date: "May 15, 2026, 03:51 PM",
+    status: "completed",
+    package: "25 Diamond",
+    price: 20,
+    playerId: "1953182195",
+    transactionId: "TXN-20260515-001",
+  },
+  {
+    id: "328032",
+    date: "May 14, 2026, 10:30 AM",
+    status: "completed",
+    package: "50 Diamond",
+    price: 35,
+    playerId: "1953182195",
+    transactionId: "TXN-20260514-001",
+  },
+  {
+    id: "328031",
+    date: "May 13, 2026, 06:15 PM",
+    status: "pending",
+    package: "Weekly Voucher",
+    price: 152,
+    playerId: "1953182195",
+    transactionId: "TXN-20260513-001",
+  },
+  {
+    id: "328030",
+    date: "May 12, 2026, 02:45 PM",
+    status: "completed",
+    package: "115 Diamond",
+    price: 79,
+    playerId: "1953182195",
+    transactionId: "TXN-20260512-001",
+  },
+  {
+    id: "328029",
+    date: "May 11, 2026, 09:20 AM",
+    status: "failed",
+    package: "240 Diamond",
+    price: 158,
+    playerId: "1953182195",
+    transactionId: "TXN-20260511-001",
+  },
+  {
+    id: "328028",
+    date: "May 10, 2026, 11:05 PM",
+    status: "completed",
+    package: "E-Badge Access",
+    price: 129,
+    playerId: "1953182195",
+    transactionId: "TXN-20260510-001",
+  },
+];
+
   /* ----------------------------------------------------------------------
      3. Notice banner dismissal
      ---------------------------------------------------------------------- */
@@ -802,6 +862,144 @@
     });
   }
 
+
+  /* -----------------------------------------------------------------------
+   2. Orders Page (account/orders.html)
+   Frontend only — renders `demoOrders` and allows filtering by search
+   and status. Swap the array for a real API response once the PHP backend
+   exists.
+   ----------------------------------------------------------------------- */
+function initOrdersPage() {
+  const ordersList = document.getElementById("ordersList");
+  if (!ordersList) return;
+
+  let filteredOrders = demoOrders;
+
+  const statusStyles = {
+    completed: "bg-emerald-50 text-emerald-600",
+    pending: "bg-amber-50 text-amber-600",
+    failed: "bg-red-50 text-brand-red",
+  };
+
+  function renderOrders(orders) {
+    const countEl = document.getElementById("orderCount");
+    countEl.textContent = `${orders.length} of ${demoOrders.length} orders`;
+
+    if (orders.length === 0) {
+      document.getElementById("noOrdersMessage")?.classList.remove("hidden");
+      ordersList.classList.add("hidden");
+      return;
+    }
+
+    ordersList.classList.remove("hidden");
+    document.getElementById("noOrdersMessage")?.classList.add("hidden");
+
+    ordersList.innerHTML = orders
+      .map(
+        (order) => `
+        <article class="p-5 hover:bg-slate-50/50 transition-colors">
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-sm text-slate-500">Order ID</p>
+                  <p class="font-display font-bold text-brand-red text-lg">#${order.id}</p>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase ${statusStyles[order.status] || "bg-slate-100 text-slate-500"}">
+                  ${order.status}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2 text-sm text-slate-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" /><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+                ${order.date}
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase font-semibold">Package</p>
+                  <p class="font-semibold text-slate-800">${order.package}</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 uppercase font-semibold">Price</p>
+                  <p class="font-display font-bold text-brand-red text-lg">৳${order.price}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 sm:border-l sm:border-slate-100 sm:pl-6">
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-semibold">Player ID</p>
+                <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.playerId}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-semibold">Transaction ID</p>
+                <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.transactionId}</p>
+              </div>
+
+              <div class="flex gap-2 pt-2">
+                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                  View Details
+                </button>
+                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                  Receipt
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  // Search filter_
+  document.getElementById("searchOrders")?.addEventListener("input", (e) => {
+    const query = e.target.value.toLowerCase();
+    const status = document.getElementById("filterStatus")?.value;
+
+    filteredOrders = demoOrders.filter((order) => {
+      const matchesSearch =
+        order.id.includes(query) ||
+        order.package.toLowerCase().includes(query) ||
+        order.playerId.includes(query) ||
+        order.transactionId.includes(query);
+
+      const matchesStatus = !status || order.status === status;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    renderOrders(filteredOrders);
+  });
+
+  // Status filter_
+  document.getElementById("filterStatus")?.addEventListener("change", (e) => {
+    const status = e.target.value;
+    const query = document.getElementById("searchOrders")?.value.toLowerCase() || "";
+
+    filteredOrders = demoOrders.filter((order) => {
+      const matchesSearch =
+        order.id.includes(query) ||
+        order.package.toLowerCase().includes(query) ||
+        order.playerId.includes(query) ||
+        order.transactionId.includes(query);
+
+      const matchesStatus = !status || order.status === status;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    renderOrders(filteredOrders);
+  });
+
+  // Initial render
+  renderOrders(filteredOrders);
+}
+
+
   /* ----------------------------------------------------------------------
      Bootstrapping
      ---------------------------------------------------------------------- */
@@ -823,5 +1021,6 @@
     initCodesPage();
     initTransactionsPage();
     initAddMoneyPage();
+    initOrdersPage();
   });
 })();
