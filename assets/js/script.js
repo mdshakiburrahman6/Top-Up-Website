@@ -940,10 +940,10 @@ function initOrdersPage() {
               </div>
 
               <div class="flex gap-2 pt-2">
-                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors view-details-btn" data-order-id="${order.id}">
                   View Details
                 </button>
-                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors download-receipt-btn" data-order-id="${order.id}">
                   Receipt
                 </button>
               </div>
@@ -953,9 +953,224 @@ function initOrdersPage() {
       `
       )
       .join("");
+
+    document.querySelectorAll(".view-details-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const orderId = btn.getAttribute("data-order-id");
+        openOrderDetails(orderId);
+      });
+    });
+
+    document.querySelectorAll(".download-receipt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const orderId = btn.getAttribute("data-order-id");
+        downloadReceipt(orderId);
+      });
+    });
   }
 
-  // Search filter_
+  function openOrderDetails(orderId) {
+    const order = demoOrders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    const modal = document.getElementById("orderDetailModal");
+    const content = document.getElementById("orderDetailContent");
+
+    const statusBadgeClass = {
+      completed: "bg-emerald-50 text-emerald-600",
+      pending: "bg-amber-50 text-amber-600",
+      failed: "bg-red-50 text-brand-red",
+    };
+
+    const statusClass = statusBadgeClass[order.status] || "bg-slate-100 text-slate-500";
+
+    content.innerHTML = `
+      <div class="space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs text-slate-500 uppercase font-semibold">Order ID</p>
+            <p class="font-display font-bold text-brand-red text-lg">#${order.id}</p>
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase ${statusClass}">
+            ${order.status}
+          </span>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Date</p>
+          <p class="text-sm text-slate-700">${order.date}</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Package</p>
+          <p class="text-sm font-semibold text-slate-800">${order.package}</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Price</p>
+          <p class="font-display font-bold text-brand-red text-lg">৳${order.price}</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Player ID</p>
+          <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.playerId}</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Transaction ID</p>
+          <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.transactionId}</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Payment Method</p>
+          <p class="text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">Wallet Pay</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 uppercase font-semibold mb-2">Status Details</p>
+          <p class="text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.status === "completed" ? "Delivered successfully" : order.status === "pending" ? "Processing your order" : "Payment failed, please retry"}</p>
+        </div>
+      </div>
+    `;
+
+    modal.classList.remove("hidden");
+  }
+
+ function downloadReceipt(orderId) {
+  const order = demoOrders.find((o) => o.id === orderId);
+  if (!order) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  let yPosition = 20;
+  const lineHeight = 7;
+  const margin = 15;
+  const contentWidth = pageWidth - margin * 2;
+
+  // Title_
+  doc.setFontSize(16);
+  doc.setFont(undefined, "bold");
+  doc.text("ALIF TOPUP - ORDER RECEIPT", margin, yPosition);
+  yPosition += lineHeight * 2;
+
+  // Divider_
+  doc.setDrawColor(200, 200, 200);
+  doc.line(margin, yPosition, pageWidth - margin, yPosition);
+  yPosition += lineHeight;
+
+  // Order Header_
+  doc.setFontSize(10);
+  doc.setFont(undefined, "bold");
+  doc.text(`Order ID: #${order.id}`, margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(9);
+  doc.text(`Date: ${order.date}`, margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.text(`Status: ${order.status.toUpperCase()}`, margin, yPosition);
+  yPosition += lineHeight * 2;
+
+  // Product Details Section_
+  doc.setFontSize(10);
+  doc.setFont(undefined, "bold");
+  doc.text("PRODUCT DETAILS", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setDrawColor(200, 200, 200);
+  doc.line(margin, yPosition, pageWidth - margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(9);
+  doc.text(`Package: ${order.package}`, margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setFont(undefined, "bold");
+  doc.text(`Price: ৳${order.price}`, margin, yPosition);
+  yPosition += lineHeight * 2;
+
+  // Account Details Section_
+  doc.setFontSize(10);
+  doc.setFont(undefined, "bold");
+  doc.text("ACCOUNT DETAILS", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setDrawColor(200, 200, 200);
+  doc.line(margin, yPosition, pageWidth - margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(9);
+  doc.text(`Player ID: ${order.playerId}`, margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.text(`Transaction ID: ${order.transactionId}`, margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.text("Payment Method: Wallet Pay", margin, yPosition);
+  yPosition += lineHeight * 2;
+
+  // Status Details_
+  const statusMessage = order.status === "completed" ? "Delivered successfully" : order.status === "pending" ? "Processing your order" : "Payment failed, please retry";
+
+  doc.setFont(undefined, "bold");
+  doc.text("Status Details:", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8);
+  const wrappedText = doc.splitTextToSize(statusMessage, contentWidth - 5);
+  doc.text(wrappedText, margin, yPosition);
+  yPosition += lineHeight * 2;
+
+  // Support Section_
+  doc.setFontSize(10);
+  doc.setFont(undefined, "bold");
+  doc.text("SUPPORT", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setDrawColor(200, 200, 200);
+  doc.line(margin, yPosition, pageWidth - margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.setFont(undefined, "normal");
+  doc.setFontSize(8);
+  doc.text("For any issues, contact us:", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.text("Telegram: @aliftopup", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.text("WhatsApp: +880XXXXXXXXXX", margin, yPosition);
+  yPosition += lineHeight;
+
+  doc.text("Email: support@aliftopup.com", margin, yPosition);
+  yPosition += lineHeight * 2;
+
+  // Footer_
+  doc.setFontSize(8);
+  doc.setFont(undefined, "italic");
+  doc.text("Thank you for your purchase!", margin, yPosition);
+
+  // Download_
+  doc.save(`Receipt-${order.id}.pdf`);
+}
+
+  document.getElementById("closeOrderModal")?.addEventListener("click", () => {
+    document.getElementById("orderDetailModal")?.classList.add("hidden");
+  });
+
+  document.getElementById("orderDetailModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "orderDetailModal") {
+      document.getElementById("orderDetailModal")?.classList.add("hidden");
+    }
+  });
+
   document.getElementById("searchOrders")?.addEventListener("input", (e) => {
     const query = e.target.value.toLowerCase();
     const status = document.getElementById("filterStatus")?.value;
@@ -975,7 +1190,6 @@ function initOrdersPage() {
     renderOrders(filteredOrders);
   });
 
-  // Status filter_
   document.getElementById("filterStatus")?.addEventListener("change", (e) => {
     const status = e.target.value;
     const query = document.getElementById("searchOrders")?.value.toLowerCase() || "";
@@ -995,7 +1209,6 @@ function initOrdersPage() {
     renderOrders(filteredOrders);
   });
 
-  // Initial render
   renderOrders(filteredOrders);
 }
 
