@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as every other page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= PROFILE ============================= -->
+  <!--
+    Frontend only — every value below (support pin, spend totals, balance,
+    email/phone) is static placeholder content rendered by script.js from
+    a `demoProfile` object. Swap that object for a real API response once
+    the PHP backend exists; the markup/IDs are already set up to receive it.
+  -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+    <!-- Avatar + greeting -->
+    <div class="flex flex-col items-center text-center mb-8">
+      <img
+        id="profileAvatar"
+        src="https://placehold.co/96x96/22d3ee/0b1130?text=U"
+        alt="Profile avatar"
+        class="w-24 h-24 rounded-full object-cover ring-4 ring-brand-red/40 p-1"
+      />
+      <h1 id="profileGreeting" class="font-display font-bold text-lg text-brand-red mt-3">Hi, Guest</h1>
+      <p class="flex items-center gap-1.5 text-sm font-semibold text-slate-700 mt-1">
+        Available Balance : <span id="profileBalanceInline">0 Tk</span>
+        <button id="refreshProfileBalanceBtn" aria-label="Refresh balance" class="text-slate-400 hover:text-cyan-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4.5 9a8 8 0 0 1 14.1-3.2M19.5 15a8 8 0 0 1-14.1 3.2" />
+          </svg>
+        </button>
+      </p>
+    </div>
+
+    <!-- Stat cards -->
+    <div id="profileStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <!-- Injected by script.js: Support Pin / Weekly Spent / Total Spent / Total Order -->
+    </div>
+
+    <!-- Account information -->
+    <section class="bg-white rounded-xl border border-slate-200 mb-6 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-4 border-b border-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="16" cy="12" r="1.5" fill="currentColor" />
+        </svg>
+        <h2 class="font-display font-bold text-slate-900">Account Information</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 p-5">
+        <!-- Available balance -->
+        <div class="flex flex-col items-center gap-3 py-2">
+          <div id="profileBalanceBadge" class="w-full max-w-[220px] bg-brand-red text-white text-center font-semibold rounded-lg py-2.5">
+            0.00৳
+          </div>
+          <p class="font-display font-bold text-slate-900">Available Balance</p>
+        </div>
+
+        <!-- Verification status -->
+        <div class="flex flex-col items-center justify-center gap-3 py-2 sm:border-l sm:border-slate-100">
+          <span id="profileVerifiedBadge" class="w-9 h-9 rounded-full bg-blue-500 text-white flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+            </svg>
+          </span>
+          <p id="profileVerifiedLabel" class="font-display font-bold text-slate-900">Account Verified!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- User information -->
+    <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-4 border-b border-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" /><path stroke-linecap="round" d="M12 16v-4M12 8h.01" />
+        </svg>
+        <h2 class="font-display font-bold text-slate-900">User Information</h2>
+      </div>
+
+      <div class="px-5 py-4 text-sm text-slate-700 space-y-1.5">
+        <p><span class="font-semibold">email :</span> <span id="profileEmail"></span></p>
+        <p><span class="font-semibold">Phone :</span> <span id="profilePhone"></span></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Install-app promo toast — purely decorative/demo, dismissible -->
+  <div id="installAppToast" class="fixed bottom-24 sm:bottom-5 right-5 w-72 bg-brand-red text-white rounded-xl shadow-xl p-4 z-40">
+    <div class="flex items-start justify-between gap-2">
+      <p class="font-display font-bold">Install App</p>
+      <button id="dismissInstallAppBtn" aria-label="Dismiss" class="text-white/80 hover:text-white shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <p class="text-sm text-white/90 mt-1">Install our app for a better experience</p>
+    <button id="installAppBtn" class="w-full flex items-center justify-center gap-2 bg-white text-brand-red font-semibold text-sm rounded-lg py-2 mt-3 hover:bg-slate-100 transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" />
+      </svg>
+      Install Now
+    </button>
+  </div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>

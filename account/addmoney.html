@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Money | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as every other page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= ADD MONEY ============================= -->
+  <!--
+    Frontend only — no validation, no submit handling beyond a demo
+    console.info. required/min/pattern attributes are intentionally left
+    off the amount input so this never fights with whatever PHP-side
+    validation (and real payment gateway) gets added later.
+  -->
+  <main class="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- Add money form -->
+    <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100">
+        <h1 class="font-display font-bold text-slate-900">Add Money</h1>
+      </div>
+
+      <form id="addMoneyForm" novalidate class="px-5 py-5">
+        <label for="addMoneyAmount" class="block text-sm font-semibold text-slate-700 mb-1.5">Enter the amount</label>
+        <input
+          id="addMoneyAmount"
+          name="amount"
+          type="number"
+          placeholder="Amount"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+        />
+        <button type="submit" class="w-full bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-3 transition-colors">
+          Click Here To Add Money
+        </button>
+      </form>
+    </section>
+
+    <!-- How-to video -->
+    <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-4 border-b border-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="15" rx="2" /><path stroke-linecap="round" d="M9 21h6M12 19v2" />
+        </svg>
+        <h2 class="font-display font-bold text-slate-900">How to add money</h2>
+      </div>
+
+      <!--
+        Placeholder video thumbnail (no real YouTube video ID on hand yet).
+        Swap the <img> src for a real thumbnail and the button's data-video-id
+        for the actual video ID once one exists — script.js will then embed
+        a real <iframe> in its place on click.
+      -->
+      <div class="p-5">
+        <button
+          id="howToVideoThumb"
+          type="button"
+          data-video-id=""
+          class="relative w-full aspect-video rounded-lg overflow-hidden group"
+          aria-label="Play how-to-add-money video"
+        >
+          <img
+            src="https://placehold.co/640x360/7c1fa0/ffffff?text=How+to+Add+Money"
+            alt="How to add money — video thumbnail"
+            class="w-full h-full object-cover"
+          />
+          <span class="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors flex items-center justify-center">
+            <span class="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7Z"/></svg>
+            </span>
+          </span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>

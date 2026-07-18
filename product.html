@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Fire TopUp (BD) | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as index.html — keep in sync across pages
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= MAIN CONTENT ============================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Category header strip: thumbnail + title + breadcrumb -->
+    <div class="bg-white rounded-xl border border-slate-200 flex items-center gap-4 px-5 py-4 mb-6">
+      <img id="categoryImage" src="https://placehold.co/80x80/7c1fa0/ffffff?text=ID+Code" alt="" class="w-16 h-16 rounded-lg object-cover shrink-0" />
+      <div>
+        <h1 id="categoryTitle" class="font-display font-bold text-lg sm:text-xl text-slate-900">Free Fire TopUp (BD)</h1>
+        <p id="categoryBreadcrumb" class="text-sm text-slate-400">Game / Top up</p>
+      </div>
+    </div>
+
+    <!-- Two-column layout: recharge picker (left) + order summary (right) -->
+    <div class="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
+
+      <!-- LEFT: Step 1 — Select recharge package -->
+      <section class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="flex items-center gap-2 font-display font-bold text-lg text-slate-900 mb-5">
+          <span class="step-badge">1</span> Select Recharge
+        </h2>
+
+        <div id="rechargeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Recharge option cards injected by script.js -->
+        </div>
+
+        <a href="#howToOrder" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red mt-5 hover:underline">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7M21 3l-9 9M5 5h5M5 5v14h14v-5" />
+          </svg>
+          কিভাবে অর্ডার করবেন?
+          <span aria-hidden="true">➜</span>
+        </a>
+      </section>
+
+      <!-- RIGHT: Step 2 (account) + Step 3 (payment) + order summary -->
+      <aside class="space-y-4">
+
+        <!-- Step 2 — Account info -->
+        <section class="bg-white rounded-xl border border-slate-200 p-5">
+          <h2 class="flex items-center gap-2 font-display font-bold text-base text-slate-900 mb-3">
+            <span class="step-badge">2</span> Account Info
+          </h2>
+          <label for="playerIdInput" class="block text-sm text-slate-600 mb-1.5">এখানে গেমের আইডি কোড দিন</label>
+          <input
+            id="playerIdInput"
+            type="text"
+            placeholder="এখানে গেমের আইডি কোড দিন"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+          />
+        </section>
+
+        <!-- Step 3 — Payment method -->
+        <section class="bg-white rounded-xl border border-slate-200 p-5">
+          <h2 class="flex items-center gap-2 font-display font-bold text-base text-slate-900 mb-3">
+            <span class="step-badge">3</span> Select one option
+          </h2>
+
+          <div id="paymentOptions" class="grid grid-cols-2 gap-3">
+            <!-- Payment option cards injected by script.js -->
+          </div>
+
+          <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" /><path stroke-linecap="round" d="M12 16v-4M12 8h.01" />
+            </svg>
+            আপনার অ্যাকাউন্ট ব্যালেন্স
+            <span id="accountBalance" class="font-semibold text-slate-700">৳ 0.00</span>
+            <button id="refreshBalanceBtn" aria-label="Refresh balance" class="text-slate-400 hover:text-cyan-500">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4.5 9a8 8 0 0 1 14.1-3.2M19.5 15a8 8 0 0 1-14.1 3.2" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" /><path stroke-linecap="round" d="M12 16v-4M12 8h.01" />
+            </svg>
+            প্রোডাক্ট কিনতে আপনার প্রয়োজন
+            <span id="requiredAmount" class="font-semibold text-brand-red">৳ 0</span>
+          </div>
+
+          <button id="buyNowBtn" class="w-full bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-3 mt-4 transition-colors">
+            Buy Now
+          </button>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Rules & Conditions -->
+    <section id="howToOrder" class="bg-white rounded-xl border border-slate-200 mt-6 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-4 border-b border-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="4" width="16" height="16" rx="2" /><path stroke-linecap="round" d="M8 9h8M8 13h5" />
+        </svg>
+        <h2 class="font-display font-bold text-slate-900">Rules &amp; Conditions</h2>
+      </div>
+
+      <ul id="rulesList" class="px-5 py-5 space-y-6 text-sm text-slate-700 leading-relaxed">
+        <!-- Rule items injected by script.js -->
+      </ul>
+    </section>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as index.html -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>

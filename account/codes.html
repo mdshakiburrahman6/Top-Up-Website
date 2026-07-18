@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Codes | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as every other page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= MY CODES ============================= -->
+  <!--
+    Frontend only — the code list below is static placeholder content
+    rendered by script.js from a `demoCodes` array. Swap that array for a
+    real API response once the PHP backend exists; "Copy Code" already
+    works against whatever text is rendered, so no change needed there.
+  -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="1" /><path stroke-linecap="round" d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+          <h1 class="font-display font-bold text-slate-900">My Codes</h1>
+        </div>
+        <button id="redeemCodeBtn" type="button" class="bg-brand-red hover:bg-red-600 text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors shrink-0">
+          Reedeem Code
+        </button>
+      </div>
+
+      <div id="codesList" class="divide-y divide-slate-100">
+        <!-- Code entries injected by script.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>

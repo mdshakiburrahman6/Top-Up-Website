@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Transaction | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as every other page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= MY TRANSACTION ============================= -->
+  <!--
+    Frontend only — the table below is static placeholder content
+    rendered by script.js from a `demoTransactions` array, with the Total
+    row calculated on the fly from that same array. Swap the array for a
+    real API response once the PHP backend exists.
+  -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-4 border-b border-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="3" width="16" height="18" rx="1" /><path stroke-linecap="round" d="M8 8h8M8 12h8M8 16h5" />
+        </svg>
+        <h1 class="font-display font-bold text-slate-900">My Transaction</h1>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-left">
+              <th class="px-5 py-3 font-display font-bold text-slate-600 tracking-wide text-xs uppercase">Number</th>
+              <th class="px-5 py-3 font-display font-bold text-slate-600 tracking-wide text-xs uppercase text-right">Amount</th>
+              <th class="px-5 py-3 font-display font-bold text-slate-600 tracking-wide text-xs uppercase">Date</th>
+              <th class="px-5 py-3 font-display font-bold text-slate-600 tracking-wide text-xs uppercase text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="transactionRows" class="divide-y divide-slate-100">
+            <!-- Rows injected by script.js -->
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-50">
+              <td class="px-5 py-3 font-display font-bold text-slate-900">Total</td>
+              <td id="transactionTotal" class="px-5 py-3 font-display font-bold text-slate-900 text-right">৳ 0</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Empty state — hidden by default, shown by script.js if demoTransactions is empty -->
+      <p id="noTransactionsMessage" class="hidden text-center text-sm text-slate-400 py-10">
+        No transactions yet.
+      </p>
+    </section>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>

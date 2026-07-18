@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as every other page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from include/header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= LOGIN FORM ============================= -->
+  <!--
+    Frontend only — no validation, no submit handling beyond a demo
+    console.info. required/pattern attributes are intentionally left off
+    the inputs so this never fights with whatever PHP-side validation
+    gets added later.
+  -->
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-sm p-8">
+      <h1 class="font-display font-bold text-2xl text-slate-900 mb-6">Login</h1>
+
+      <!-- Social login -->
+      <button
+        id="googleLoginBtn"
+        type="button"
+        class="w-full flex items-center justify-center gap-2.5 border border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20.5h-1.9V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.9 5.1 29.7 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.2-.1-2.4-.4-3.5Z"/>
+          <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.6 15.7 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.9 5.1 29.7 3 24 3c-7.5 0-14 4.2-17.7 10.7Z"/>
+          <path fill="#4CAF50" d="M24 45c5.6 0 10.7-2.1 14.5-5.6l-6.7-5.4C29.7 35.6 27 36.5 24 36.5c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 40.6 16.4 45 24 45Z"/>
+          <path fill="#1976D2" d="M43.6 20.5h-1.9V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.5l6.7 5.4C41.5 35.9 45 30.5 45 24c0-1.2-.1-2.4-1.4-3.5Z"/>
+        </svg>
+        Login with Google
+      </button>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-5">
+        <span class="flex-1 h-px bg-slate-200"></span>
+        <span class="text-xs font-medium text-slate-400 whitespace-nowrap">Or sign in with credentials</span>
+        <span class="flex-1 h-px bg-slate-200"></span>
+      </div>
+
+      <!-- Credentials form -->
+      <form id="loginForm" novalidate class="space-y-4">
+        <div>
+          <label for="loginEmail" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+          <input
+            id="loginEmail"
+            name="email"
+            type="email"
+            placeholder="Email"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+          />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+          <input
+            id="loginPassword"
+            name="password"
+            type="password"
+            placeholder="Password"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+          />
+        </div>
+
+        <button type="submit" class="w-full bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-3 transition-colors">
+          Login
+        </button>
+      </form>
+
+      <p class="text-center text-sm font-medium text-slate-700 mt-5">
+        New user to aliftopup?
+        <a href="/auth/register.html" class="text-brand-red font-semibold hover:underline">Register</a>
+        Now
+      </p>
+    </div>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from include/footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>
