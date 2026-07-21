@@ -1,0 +1,431 @@
+/* =========================================================================
+   Alif Topup — Admin Panel stylesheet
+   Layered on top of Tailwind CDN utilities, shares brand tokens with the
+   storefront stylesheet (/assets/css/style.css). Anything sidebar/topbar/
+   table/badge related that Tailwind utilities can't express cleanly lives
+   here so every admin page can pull in one file and stay consistent.
+   ========================================================================= */
+
+:root {
+  --admin-navy: #0b1130;
+  --admin-navy-light: #121a45;
+  --admin-red: #e21f1f;
+  --admin-cyan: #22d3ee;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* -------------------------------------------------------------------------
+   App shell
+   ------------------------------------------------------------------------- */
+
+.admin-shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+/* -------------------------------------------------------------------------
+   Sidebar
+   ------------------------------------------------------------------------- */
+
+.admin-sidebar {
+  background-color: var(--admin-navy);
+  width: 17rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.admin-sidebar.is-open {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: translateX(0);
+  }
+  .admin-main {
+    margin-left: 0;
+  }
+}
+
+.admin-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(11, 17, 48, 0.55);
+  z-index: 39;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.admin-sidebar-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.5rem;
+  margin: 0.125rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #a8b0d3;
+  border-left: 3px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-nav-item svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+
+.admin-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.admin-nav-item.active {
+  background-color: var(--admin-navy-light);
+  color: #ffffff;
+  border-left-color: var(--admin-red);
+}
+
+.admin-nav-item.active .admin-nav-dot {
+  background-color: var(--admin-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+}
+
+.admin-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: transparent;
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+/* -------------------------------------------------------------------------
+   Topbar
+   ------------------------------------------------------------------------- */
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  color: #64748b;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-icon-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.admin-notif-dot {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--admin-red);
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* -------------------------------------------------------------------------
+   Stat cards (dashboard)
+   ------------------------------------------------------------------------- */
+
+.stat-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--stat-accent, var(--admin-red));
+}
+
+.stat-card__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--stat-accent, var(--admin-red)) 12%, white);
+  color: var(--stat-accent, var(--admin-red));
+}
+
+.stat-card__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* -------------------------------------------------------------------------
+   Cards / panels
+   ------------------------------------------------------------------------- */
+
+.admin-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+}
+
+/* -------------------------------------------------------------------------
+   Tables
+   ------------------------------------------------------------------------- */
+
+.admin-table thead th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #64748b;
+  text-align: left;
+  padding: 0.75rem 1.25rem;
+  background-color: #f8fafc;
+  white-space: nowrap;
+}
+
+.admin-table tbody td {
+  padding: 0.85rem 1.25rem;
+  font-size: 0.875rem;
+  color: #334155;
+  border-top: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.admin-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.admin-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* -------------------------------------------------------------------------
+   Badges
+   ------------------------------------------------------------------------- */
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.admin-badge::before {
+  content: "";
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+}
+
+/* -------------------------------------------------------------------------
+   Action buttons (table row actions)
+   ------------------------------------------------------------------------- */
+
+.admin-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.4rem;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-action-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.admin-action-btn:hover {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.admin-action-btn.is-approve:hover {
+  color: #059669;
+  border-color: #a7f3d0;
+  background-color: #ecfdf5;
+}
+
+.admin-action-btn.is-reject:hover {
+  color: var(--admin-red);
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+/* -------------------------------------------------------------------------
+   Toggle switch (settings page)
+   ------------------------------------------------------------------------- */
+
+.admin-switch {
+  position: relative;
+  display: inline-block;
+  width: 2.75rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+.admin-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.admin-switch-track {
+  position: absolute;
+  inset: 0;
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.admin-switch-track::before {
+  content: "";
+  position: absolute;
+  width: 1.15rem;
+  height: 1.15rem;
+  left: 0.175rem;
+  top: 0.175rem;
+  background-color: #ffffff;
+  border-radius: 9999px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+
+.admin-switch input:checked + .admin-switch-track {
+  background-color: var(--admin-red);
+}
+
+.admin-switch input:checked + .admin-switch-track::before {
+  transform: translateX(1.25rem);
+}
+
+.admin-switch input:focus-visible + .admin-switch-track {
+  outline: 2px solid var(--admin-cyan);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   Slide-in side panel (order / user / etc. detail view)
+   ------------------------------------------------------------------------- */
+
+.admin-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.5);
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.admin-panel-backdrop.is-open {
+  opacity: 1;
+}
+
+.admin-side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  max-width: 420px;
+  background-color: #ffffff;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px -8px rgba(15, 23, 42, 0.25);
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+
+.admin-side-panel.is-open {
+  transform: translateX(0);
+}
+
+/* -------------------------------------------------------------------------
+   Chart placeholder
+   ------------------------------------------------------------------------- */
+
+.chart-grid-line {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+}
+
+.chart-bar {
+  transition: opacity 0.15s ease;
+}
+
+.chart-bar:hover {
+  opacity: 0.8;
+}
+
+/* -------------------------------------------------------------------------
+   Misc
+   ------------------------------------------------------------------------- */
+
+.admin-scroll-x {
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar-backdrop,
+  .admin-panel-backdrop,
+  .admin-side-panel,
+  .admin-switch-track,
+  .admin-switch-track::before {
+    transition: none;
+  }
+}

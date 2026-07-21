@@ -9,38 +9,15 @@
 
   /* ----------------------------------------------------------------------
      0. Shared header / footer partials
-     Keeps header.html and footer.html as the single source of truth so
-     we never duplicate that markup across index.html, product.html, or
-     any future page — just drop <div id="header-placeholder"></div> and
-     <div id="footer-placeholder"></div> where they belong and this loads
-     the rest.
-
-     NOTE: fetch() reads these as real HTTP requests, so this only works
-     when the site is served over http(s) — e.g. `php -S localhost:8000`,
-     VS Code "Live Server", or any static host. Opening index.html directly
-     via file:// will block the fetch due to browser CORS rules.
      ---------------------------------------------------------------------- */
   async function loadPartial(url, placeholderId) {
     const placeholder = document.getElementById(placeholderId);
-    if (!placeholder) return; // page doesn't use this partial — skip silently
+    if (!placeholder) return;
 
     try {
-      // cache: "no-store" — during development we're editing these files
-      // constantly; without this the browser can silently keep serving a
-      // stale cached copy even after a hard refresh in some setups (e.g.
-      // Live Server). A cache-busting timestamp is added as a belt-and-
-      // braces measure on top of the no-store header.
       const response = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) throw new Error(`${url} responded with ${response.status}`);
       const rawHtml = await response.text();
-
-      // header.html/footer.html are full documents wrapping their real
-      // content in <div id="partial-root">. Dev servers like VS Code
-      // "Live Server" auto-inject a live-reload <script> right before
-      // </body> on every .html response — parsing the response and
-      // pulling out just #partial-root's innerHTML means that injected
-      // snippet (and the <html>/<head>/<body> wrapper itself) never
-      // reaches the live page.
       const parsedDoc = new DOMParser().parseFromString(rawHtml, "text/html");
       const root = parsedDoc.getElementById("partial-root");
       placeholder.outerHTML = root ? root.innerHTML : rawHtml;
@@ -57,40 +34,20 @@
     ]);
   }
 
-  /* ----------------------------------------------------------------------
-     1a. Demo signed-in user
-     Static placeholder only — no real authentication exists yet. Once a
-     login system is built, replace this object with the actual session
-     data (e.g. fetched from a PHP endpoint after login).
-     ---------------------------------------------------------------------- */
   const demoUser = {
     name: "Md Shakibur Rahman",
     email: "mdshakiburrahman448@gmail.com",
     avatar: "https://placehold.co/48x48/22d3ee/0b1130?text=U",
   };
 
-  /* ----------------------------------------------------------------------
-     1b. Demo profile stats (account/profile.html)
-     Static placeholder only — same caveat as demoUser above. Replace with
-     a real API response once accounts/balances/orders are backed by PHP.
-     ---------------------------------------------------------------------- */
   const demoProfile = {
     ...demoUser,
     phone: "",
     availableBalance: 0.0,
     isVerified: true,
-    stats: {
-      supportPin: "2638",
-      weeklySpent: 0,
-      totalSpent: 0,
-      totalOrder: 0,
-    },
+    stats: { supportPin: "2638", weeklySpent: 0, totalSpent: 0, totalOrder: 0 },
   };
 
-  /* ----------------------------------------------------------------------
-     1c. Demo redeemed codes (account/codes.html)
-     Static placeholder only — same caveat as demoProfile above.
-     ---------------------------------------------------------------------- */
   const demoCodes = [
     {
       serialNo: "1033",
@@ -112,12 +69,6 @@
     },
   ];
 
-  /* ----------------------------------------------------------------------
-     1d. Demo transactions (account/transactions.html)
-     Static placeholder only — same caveat as demoCodes above. "number"
-     is left blank for wallet top-ups on purpose (no phone number applies)
-     and rendered as "Wallet" instead of an empty cell.
-     ---------------------------------------------------------------------- */
   const demoTransactions = [
     { number: "", amount: 10, status: "pending", date: "10-05-2026, 11:02 AM" },
     { number: "", amount: 10, status: "pending", date: "09-05-2026, 09:14 AM" },
@@ -125,42 +76,14 @@
     { number: "01721244430", amount: 152, status: "completed", date: "08-03-2026, 10:36 AM" },
   ];
 
-  /* ----------------------------------------------------------------------
-     1. Demo data
-     Replace `image` values with real product artwork when a backend /
-     CMS is connected. Using placehold.co for now.
-     ---------------------------------------------------------------------- */
   const freeFireProducts = [
-    {
-      id: "ff-topup-bd",
-      title: "Free Fire TopUp (BD)",
-      image: "https://placehold.co/300x300/7c1fa0/ffffff?text=ID+Code",
-    },
-    {
-      id: "weekly-monthly-combo",
-      title: "Weekly & Monthly Combo",
-      image: "https://placehold.co/300x300/b45309/ffffff?text=Combo",
-    },
-    {
-      id: "weekly-lite-bd",
-      title: "Weekly Lite (BD Server)",
-      image: "https://placehold.co/300x300/1d4ed8/ffffff?text=Lite",
-    },
-    {
-      id: "new-level-up-pass",
-      title: "New Level Up Pass",
-      image: "https://placehold.co/300x300/9d174d/ffffff?text=Level+Up",
-    },
-    {
-      id: "e-badge-evo-access",
-      title: "E-Badge/Evo Access (BD)",
-      image: "https://placehold.co/300x300/be123c/ffffff?text=Evo",
-    },
+    { id: "ff-topup-bd", title: "Free Fire TopUp (BD)", image: "https://placehold.co/300x300/7c1fa0/ffffff?text=ID+Code" },
+    { id: "weekly-monthly-combo", title: "Weekly & Monthly Combo", image: "https://placehold.co/300x300/b45309/ffffff?text=Combo" },
+    { id: "weekly-lite-bd", title: "Weekly Lite (BD Server)", image: "https://placehold.co/300x300/1d4ed8/ffffff?text=Lite" },
+    { id: "new-level-up-pass", title: "New Level Up Pass", image: "https://placehold.co/300x300/9d174d/ffffff?text=Level+Up" },
+    { id: "e-badge-evo-access", title: "E-Badge/Evo Access (BD)", image: "https://placehold.co/300x300/be123c/ffffff?text=Evo" },
   ];
 
-  /* ----------------------------------------------------------------------
-     2. Render product cards into the grid
-     ---------------------------------------------------------------------- */
   function renderProductGrid() {
     const grid = document.getElementById("productGrid");
     if (!grid) return;
@@ -173,12 +96,7 @@
             <span class="product-card__badge">
               <img src="https://placehold.co/40x40/0b1130/e21f1f?text=%E2%9A%A1" alt="" class="w-full h-full object-cover" />
             </span>
-            <img
-              src="${product.image}"
-              alt="${product.title}"
-              class="w-full aspect-square object-cover"
-              loading="lazy"
-            />
+            <img src="${product.image}" alt="${product.title}" class="w-full aspect-square object-cover" loading="lazy" />
           </div>
           <div class="px-3 py-3">
             <h3 class="font-semibold text-sm sm:text-base text-slate-800">${product.title}</h3>
@@ -187,9 +105,6 @@
       )
       .join("");
 
-    // Navigate to the shared category/product page, passing the id as a
-    // query param. Later, product.html will use this same id to request
-    // the real record from a PHP/SQL backend instead of `categoryData`.
     grid.querySelectorAll(".product-card").forEach((card) => {
       card.addEventListener("click", () => {
         const id = card.getAttribute("data-product-id");
@@ -198,18 +113,6 @@
     });
   }
 
-  /* ----------------------------------------------------------------------
-     2b. Category / product-detail data
-     Keyed by the same product id used on the home page grid, so
-     product.html?id=xxx can look itself up here. When a PHP backend is
-     ready, replace this whole object with a single `fetch` call, e.g.
-
-       const res  = await fetch(`api/category.php?id=${id}`);
-       const data = await res.json();
-
-     ...and keep every render/selection function below completely as-is —
-     they only depend on the *shape* of this object, not where it came from.
-     ---------------------------------------------------------------------- */
   const categoryData = {
     "ff-topup-bd": {
       title: "Free Fire TopUp (BD)",
@@ -283,184 +186,74 @@
   };
 
   const paymentOptions = [
-    {
-      id: "wallet-pay",
-      label: "Wallet Pay",
-      image: "https://placehold.co/300x160/0b1130/22d3ee?text=Wallet+Pay",
-    },
-    {
-      id: "instant-pay",
-      label: "Instant Pay",
-      image: "https://placehold.co/300x160/1d4ed8/ffffff?text=Instant+Pay",
-    },
+    { id: "wallet-pay", label: "Wallet Pay", image: "https://placehold.co/300x160/0b1130/22d3ee?text=Wallet+Pay" },
+    { id: "instant-pay", label: "Instant Pay", image: "https://placehold.co/300x160/1d4ed8/ffffff?text=Instant+Pay" },
   ];
 
-  /*----------------------------------------------------------------------
-    Orders Demo Data
-  -----------------------------------------------------------------------*/ 
   const demoOrders = [
-  {
-    id: "328033",
-    date: "May 15, 2026, 03:51 PM",
-    status: "completed",
-    package: "25 Diamond",
-    price: 20,
-    playerId: "1953182195",
-    transactionId: "TXN-20260515-001",
-  },
-  {
-    id: "328032",
-    date: "May 14, 2026, 10:30 AM",
-    status: "completed",
-    package: "50 Diamond",
-    price: 35,
-    playerId: "1953182195",
-    transactionId: "TXN-20260514-001",
-  },
-  {
-    id: "328031",
-    date: "May 13, 2026, 06:15 PM",
-    status: "pending",
-    package: "Weekly Voucher",
-    price: 152,
-    playerId: "1953182195",
-    transactionId: "TXN-20260513-001",
-  },
-  {
-    id: "328030",
-    date: "May 12, 2026, 02:45 PM",
-    status: "completed",
-    package: "115 Diamond",
-    price: 79,
-    playerId: "1953182195",
-    transactionId: "TXN-20260512-001",
-  },
-  {
-    id: "328029",
-    date: "May 11, 2026, 09:20 AM",
-    status: "failed",
-    package: "240 Diamond",
-    price: 158,
-    playerId: "1953182195",
-    transactionId: "TXN-20260511-001",
-  },
-  {
-    id: "328028",
-    date: "May 10, 2026, 11:05 PM",
-    status: "completed",
-    package: "E-Badge Access",
-    price: 129,
-    playerId: "1953182195",
-    transactionId: "TXN-20260510-001",
-  },
-];
+    { id: "328033", date: "May 15, 2026, 03:51 PM", status: "completed", package: "25 Diamond", price: 20, playerId: "1953182195", transactionId: "TXN-20260515-001" },
+    { id: "328032", date: "May 14, 2026, 10:30 AM", status: "completed", package: "50 Diamond", price: 35, playerId: "1953182195", transactionId: "TXN-20260514-001" },
+    { id: "328031", date: "May 13, 2026, 06:15 PM", status: "pending", package: "Weekly Voucher", price: 152, playerId: "1953182195", transactionId: "TXN-20260513-001" },
+    { id: "328030", date: "May 12, 2026, 02:45 PM", status: "completed", package: "115 Diamond", price: 79, playerId: "1953182195", transactionId: "TXN-20260512-001" },
+    { id: "328029", date: "May 11, 2026, 09:20 AM", status: "failed", package: "240 Diamond", price: 158, playerId: "1953182195", transactionId: "TXN-20260511-001" },
+    { id: "328028", date: "May 10, 2026, 11:05 PM", status: "completed", package: "E-Badge Access", price: 129, playerId: "1953182195", transactionId: "TXN-20260510-001" },
+  ];
 
-/* Demo FAQ data (contact.html) */
-const demoFAQs = [
-  {
-    question: "How do I add money to my wallet?",
-    answer: "You can add money through various payment methods including bKash, Nagad, and bank transfers. Go to Add Money section and choose your preferred payment method."
-  },
-  {
-    question: "What are your business hours?",
-    answer: "We provide support from 9:00 AM to 12:00 AM (GMT+6) every day of the week. For urgent support, use our Telegram or WhatsApp channels."
-  },
-  {
-    question: "How long does order processing take?",
-    answer: "Most orders are processed within 5-10 minutes. For instant top-ups, you'll receive confirmation immediately after payment."
-  },
-  {
-    question: "What if my diamonds don't arrive?",
-    answer: "If your order is delayed, contact our support team immediately. Have your Order ID and Player ID ready. We'll resolve it quickly."
-  },
-  {
-    question: "Can I cancel or refund my order?",
-    answer: "Refunds depend on order status. If your order hasn't been processed yet, you can request a refund. Contact support with your Order ID."
-  },
-  {
-    question: "Is my payment information secure?",
-    answer: "Yes, all payments are encrypted and processed securely. We never store your payment details. Your security is our priority."
-  },
-  {
-    question: "Do you support international payments?",
-    answer: "Currently, we support Bangladeshi payment methods (bKash, Nagad, bank transfers). International support coming soon."
-  },
-  {
-    question: "What if I face a technical issue?",
-    answer: "Contact our technical support team via Telegram or WhatsApp. Provide details about the issue and we'll resolve it within 24 hours."
-  }
-];
+  const demoFAQs = [
+    { question: "How do I add money to my wallet?", answer: "You can add money through various payment methods including bKash, Nagad, and bank transfers. Go to Add Money section and choose your preferred payment method." },
+    { question: "What are your business hours?", answer: "We provide support from 9:00 AM to 12:00 AM (GMT+6) every day of the week. For urgent support, use our Telegram or WhatsApp channels." },
+    { question: "How long does order processing take?", answer: "Most orders are processed within 5-10 minutes. For instant top-ups, you'll receive confirmation immediately after payment." },
+    { question: "What if my diamonds don't arrive?", answer: "If your order is delayed, contact our support team immediately. Have your Order ID and Player ID ready. We'll resolve it quickly." },
+    { question: "Can I cancel or refund my order?", answer: "Refunds depend on order status. If your order hasn't been processed yet, you can request a refund. Contact support with your Order ID." },
+    { question: "Is my payment information secure?", answer: "Yes, all payments are encrypted and processed securely. We never store your payment details. Your security is our priority." },
+    { question: "Do you support international payments?", answer: "Currently, we support Bangladeshi payment methods (bKash, Nagad, bank transfers). International support coming soon." },
+    { question: "What if I face a technical issue?", answer: "Contact our technical support team via Telegram or WhatsApp. Provide details about the issue and we'll resolve it within 24 hours." },
+  ];
 
-  /* ----------------------------------------------------------------------
-     3. Notice banner dismissal
-     ---------------------------------------------------------------------- */
   function initNoticeBanner() {
     const banner = document.getElementById("noticeBanner");
     const closeBtn = document.getElementById("closeNotice");
     if (!banner || !closeBtn) return;
-
     closeBtn.addEventListener("click", () => {
       banner.style.display = "none";
     });
   }
 
-  /* ----------------------------------------------------------------------
-     4. Mobile navigation toggle
-     ---------------------------------------------------------------------- */
   function initMobileMenu() {
     const toggle = document.getElementById("menuToggle");
     const menu = document.getElementById("mobileMenu");
     if (!toggle || !menu) return;
-
     toggle.addEventListener("click", () => {
       menu.classList.toggle("hidden");
     });
   }
 
-  /* ----------------------------------------------------------------------
-     5. Hero slider pagination dots
-     Single slide today, but built to scale to N slides without rework.
-     ---------------------------------------------------------------------- */
   function initHeroSlider() {
     const dotsContainer = document.getElementById("sliderDots");
     if (!dotsContainer) return;
-
-    const slideCount = 1; // bump this up as more slides are added
+    const slideCount = 1;
     dotsContainer.innerHTML = Array.from({ length: slideCount })
       .map((_, i) => `<span class="slider-dot ${i === 0 ? "active" : ""}" data-index="${i}"></span>`)
       .join("");
   }
 
-  /* ----------------------------------------------------------------------
-     6. Wallet balance + quick-help button (demo affordances only)
-     ---------------------------------------------------------------------- */
   function initHeaderActions() {
     const walletBtn = document.getElementById("walletBtn");
     const quickHelpBtn = document.getElementById("quickHelpBtn");
-
     walletBtn?.addEventListener("click", () => {
       console.info("[demo] Navigate to wallet / add-money page");
     });
-
     quickHelpBtn?.addEventListener("click", () => {
       console.info("[demo] Open support chat widget");
     });
   }
 
-  /* ----------------------------------------------------------------------
-     6b. Account slide-in panel (triggered by the header avatar)
-     Purely presentational — opens/closes the drawer and fills in the
-     placeholder user summary. No auth/session logic. Wire `logoutBtn`
-     and each `.account-nav-item` href up to real destinations once a
-     backend/login system exists.
-     ---------------------------------------------------------------------- */
   function initAccountPanel() {
     const accountBtn = document.getElementById("accountBtn");
     const backdrop = document.getElementById("accountBackdrop");
     const panel = document.getElementById("accountPanel");
-    if (!accountBtn || !backdrop || !panel) return; // partial not loaded yet — skip
+    if (!accountBtn || !backdrop || !panel) return;
 
-    // Fill in the placeholder signed-in user summary
     const nameEl = document.getElementById("accountPanelName");
     const emailEl = document.getElementById("accountPanelEmail");
     const avatarEl = document.getElementById("accountPanelAvatar");
@@ -470,14 +263,13 @@ const demoFAQs = [
 
     function openPanel() {
       backdrop.classList.remove("hidden");
-      // allow the "hidden" removal to paint first, then transition in
       requestAnimationFrame(() => {
         backdrop.classList.add("is-open");
         panel.classList.add("is-open");
       });
       backdrop.setAttribute("aria-hidden", "false");
       panel.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden"; // lock background scroll
+      document.body.style.overflow = "hidden";
     }
 
     function closePanel() {
@@ -486,7 +278,6 @@ const demoFAQs = [
       backdrop.setAttribute("aria-hidden", "true");
       panel.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
-      // wait for the slide-out transition before fully hiding the backdrop
       setTimeout(() => backdrop.classList.add("hidden"), 300);
     }
 
@@ -496,7 +287,6 @@ const demoFAQs = [
     });
 
     backdrop.addEventListener("click", closePanel);
-
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closePanel();
     });
@@ -511,21 +301,14 @@ const demoFAQs = [
     });
   }
 
-  /* ----------------------------------------------------------------------
-     7. Category / product-detail page (product.html)
-     Everything below is guarded on `#rechargeGrid` existing, so this same
-     script.js file can be safely included on both index.html and
-     product.html without throwing errors on the missing elements.
-     ---------------------------------------------------------------------- */
   function formatTaka(amount) {
     return `৳ ${amount.toLocaleString("en-US")}`;
   }
 
   function initCategoryPage() {
     const rechargeGrid = document.getElementById("rechargeGrid");
-    if (!rechargeGrid) return; // not on product.html — skip entirely
+    if (!rechargeGrid) return;
 
-    // Resolve which category to show from the URL, e.g. product.html?id=ff-topup-bd
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("id") || "ff-topup-bd";
     const category = categoryData[productId] || categoryData["ff-topup-bd"];
@@ -533,13 +316,11 @@ const demoFAQs = [
     let selectedPackageId = null;
     let selectedPaymentId = paymentOptions[0].id;
 
-    // --- Header strip (title / breadcrumb / thumbnail) -------------------
     document.getElementById("categoryTitle").textContent = category.title;
     document.getElementById("categoryBreadcrumb").textContent = category.breadcrumb;
     document.getElementById("categoryImage").src = category.image;
     document.title = `${category.title} | Alif Topup`;
 
-    // --- Step 1: recharge package cards -----------------------------------
     function renderRechargeGrid() {
       rechargeGrid.innerHTML = category.packages
         .map(
@@ -561,7 +342,6 @@ const demoFAQs = [
       });
     }
 
-    // --- Step 3: payment method cards --------------------------------------
     function renderPaymentOptions() {
       const container = document.getElementById("paymentOptions");
       container.innerHTML = paymentOptions
@@ -583,14 +363,12 @@ const demoFAQs = [
       });
     }
 
-    // --- Order summary (required amount) -----------------------------------
     function updateOrderSummary() {
       const pkg = category.packages.find((p) => p.id === selectedPackageId);
       const requiredAmountEl = document.getElementById("requiredAmount");
       requiredAmountEl.textContent = pkg ? formatTaka(pkg.price) : "৳ 0";
     }
 
-    // --- Rules & Conditions --------------------------------------------------
     function renderRules() {
       const list = document.getElementById("rulesList");
       list.innerHTML = category.rules
@@ -604,7 +382,6 @@ const demoFAQs = [
         .join("");
     }
 
-    // --- Buy Now (demo only — no validation, no backend call) ---------------
     function initBuyNowButton() {
       document.getElementById("buyNowBtn").addEventListener("click", () => {
         const pkg = category.packages.find((p) => p.id === selectedPackageId);
@@ -630,17 +407,9 @@ const demoFAQs = [
     initRefreshBalanceButton();
   }
 
-  /* ----------------------------------------------------------------------
-     8. Login page (login.html)
-     Frontend only — deliberately no validation here. required/pattern
-     attributes are left off the inputs and nothing checks email format
-     or password length, so this never conflicts with whatever validation
-     gets added on the PHP side later. The form submit is intercepted only
-     to stop the browser from doing a real (backend-less) navigation.
-     ---------------------------------------------------------------------- */
   function initLoginPage() {
     const loginForm = document.getElementById("loginForm");
-    if (!loginForm) return; // not on login.html — skip entirely
+    if (!loginForm) return;
 
     loginForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -655,15 +424,9 @@ const demoFAQs = [
     });
   }
 
-  /* ----------------------------------------------------------------------
-     9. Register page (register.html)
-     Same frontend-only approach as the login page — no validation, no
-     password-match check, nothing required. The submit handler only
-     stops the browser's default (backend-less) navigation.
-     ---------------------------------------------------------------------- */
   function initRegisterPage() {
     const registerForm = document.getElementById("registerForm");
-    if (!registerForm) return; // not on register.html — skip entirely
+    if (!registerForm) return;
 
     registerForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -681,23 +444,14 @@ const demoFAQs = [
     });
   }
 
-  /* ----------------------------------------------------------------------
-     10. Profile page (account/profile.html)
-     Frontend only — fills the page from `demoProfile`. Swap that object
-     for a real API response once accounts/balances/orders are backed by
-     PHP; every element it touches is looked up by ID so the wiring here
-     won't need to change.
-     ---------------------------------------------------------------------- */
   function initProfilePage() {
     const statsGrid = document.getElementById("profileStatsGrid");
-    if (!statsGrid) return; // not on account/profile.html — skip entirely
+    if (!statsGrid) return;
 
-    // --- Avatar + greeting -------------------------------------------------
     document.getElementById("profileAvatar").src = demoProfile.avatar;
     document.getElementById("profileGreeting").textContent = `Hi, ${demoProfile.name}`;
     document.getElementById("profileBalanceInline").textContent = `${demoProfile.availableBalance} Tk`;
 
-    // --- Stat cards ----------------------------------------------------------
     const stats = [
       { label: "Support Pin", value: demoProfile.stats.supportPin },
       { label: "Weeklly Spent", value: `${demoProfile.stats.weeklySpent} ৳` },
@@ -714,7 +468,6 @@ const demoFAQs = [
       )
       .join("");
 
-    // --- Account information -------------------------------------------------
     document.getElementById("profileBalanceBadge").textContent = `${demoProfile.availableBalance.toFixed(2)}৳`;
     const verifiedBadge = document.getElementById("profileVerifiedBadge");
     const verifiedLabel = document.getElementById("profileVerifiedLabel");
@@ -723,16 +476,13 @@ const demoFAQs = [
       verifiedLabel.textContent = "Not Verified";
     }
 
-    // --- User information ------------------------------------------------------
     document.getElementById("profileEmail").textContent = demoProfile.email;
     document.getElementById("profilePhone").textContent = demoProfile.phone || "—";
 
-    // --- Refresh balance (demo only) --------------------------------------------
     document.getElementById("refreshProfileBalanceBtn")?.addEventListener("click", () => {
       console.info("[demo] Refresh profile balance from backend");
     });
 
-    // --- Install-app promo toast (purely decorative, dismissible) --------------
     const installToast = document.getElementById("installAppToast");
     document.getElementById("dismissInstallAppBtn")?.addEventListener("click", () => {
       installToast?.remove();
@@ -742,16 +492,9 @@ const demoFAQs = [
     });
   }
 
-  /* ----------------------------------------------------------------------
-     11. My Codes page (account/codes.html)
-     Frontend only — renders `demoCodes`. Swap that array for a real API
-     response once the PHP backend exists; the card markup (including the
-     Copy Code button) will keep working unchanged since it just copies
-     whatever text ends up in the `.code-value` element.
-     ---------------------------------------------------------------------- */
   function initCodesPage() {
     const codesList = document.getElementById("codesList");
-    if (!codesList) return; // not on account/codes.html — skip entirely
+    if (!codesList) return;
 
     codesList.innerHTML = demoCodes
       .map(
@@ -785,7 +528,6 @@ const demoFAQs = [
       )
       .join("");
 
-    // --- Copy Code (clipboard only — no backend redemption logic) --------------
     codesList.querySelectorAll(".copy-code-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const index = Number(btn.getAttribute("data-code-index"));
@@ -806,22 +548,14 @@ const demoFAQs = [
       });
     });
 
-    // --- Redeem Code (demo only) ------------------------------------------------
     document.getElementById("redeemCodeBtn")?.addEventListener("click", () => {
       console.info("[demo] Redeem Code clicked — no backend wired yet");
     });
   }
 
-  /* ----------------------------------------------------------------------
-     12. My Transaction page (account/transactions.html)
-     Frontend only — renders `demoTransactions` and calculates the total
-     from that same array (rather than hardcoding it), so the two never
-     drift out of sync. Swap the array for a real API response once the
-     PHP backend exists.
-     ---------------------------------------------------------------------- */
   function initTransactionsPage() {
     const rowsContainer = document.getElementById("transactionRows");
-    if (!rowsContainer) return; // not on account/transactions.html — skip entirely
+    if (!rowsContainer) return;
 
     const statusStyles = {
       completed: "bg-emerald-50 text-emerald-600",
@@ -858,18 +592,9 @@ const demoFAQs = [
     document.getElementById("transactionTotal").textContent = `৳ ${total}`;
   }
 
-  /* ----------------------------------------------------------------------
-     13. Add Money page (account/addmoney.html)
-     Frontend only — deliberately no validation on the amount input (no
-     min/required/pattern), same reasoning as the login/register forms.
-     The submit handler only stops the browser's default (backend-less/
-     payment-gateway-less) navigation. The how-to video is a static
-     thumbnail that swaps itself for a real embedded player on click once
-     a real video ID is set on the button's data-video-id attribute.
-     ---------------------------------------------------------------------- */
   function initAddMoneyPage() {
     const addMoneyForm = document.getElementById("addMoneyForm");
-    if (!addMoneyForm) return; // not on account/addmoney.html — skip entirely
+    if (!addMoneyForm) return;
 
     addMoneyForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -898,425 +623,376 @@ const demoFAQs = [
     });
   }
 
+  function initOrdersPage() {
+    const ordersList = document.getElementById("ordersList");
+    if (!ordersList) return;
 
-  /* -----------------------------------------------------------------------
-   2. Orders Page (account/orders.html)
-   Frontend only — renders `demoOrders` and allows filtering by search
-   and status. Swap the array for a real API response once the PHP backend
-   exists.
-   ----------------------------------------------------------------------- */
-function initOrdersPage() {
-  const ordersList = document.getElementById("ordersList");
-  if (!ordersList) return;
+    let filteredOrders = demoOrders;
 
-  let filteredOrders = demoOrders;
-
-  const statusStyles = {
-    completed: "bg-emerald-50 text-emerald-600",
-    pending: "bg-amber-50 text-amber-600",
-    failed: "bg-red-50 text-brand-red",
-  };
-
-  function renderOrders(orders) {
-    const countEl = document.getElementById("orderCount");
-    countEl.textContent = `${orders.length} of ${demoOrders.length} orders`;
-
-    if (orders.length === 0) {
-      document.getElementById("noOrdersMessage")?.classList.remove("hidden");
-      ordersList.classList.add("hidden");
-      return;
-    }
-
-    ordersList.classList.remove("hidden");
-    document.getElementById("noOrdersMessage")?.classList.add("hidden");
-
-    ordersList.innerHTML = orders
-      .map(
-        (order) => `
-        <article class="p-5 hover:bg-slate-50/50 transition-colors">
-          <div class="grid sm:grid-cols-2 gap-6">
-            <div class="space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <p class="text-sm text-slate-500">Order ID</p>
-                  <p class="font-display font-bold text-brand-red text-lg">#${order.id}</p>
-                </div>
-                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase ${statusStyles[order.status] || "bg-slate-100 text-slate-500"}">
-                  ${order.status}
-                </span>
-              </div>
-
-              <div class="flex items-center gap-2 text-sm text-slate-600">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" /><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
-                </svg>
-                ${order.date}
-              </div>
-
-              <div class="space-y-2 pt-1">
-                <div>
-                  <p class="text-xs text-slate-500 uppercase font-semibold">Package</p>
-                  <p class="font-semibold text-slate-800">${order.package}</p>
-                </div>
-                <div>
-                  <p class="text-xs text-slate-500 uppercase font-semibold">Price</p>
-                  <p class="font-display font-bold text-brand-red text-lg">৳${order.price}</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-2 sm:border-l sm:border-slate-100 sm:pl-6">
-              <div>
-                <p class="text-xs text-slate-500 uppercase font-semibold">Player ID</p>
-                <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.playerId}</p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500 uppercase font-semibold">Transaction ID</p>
-                <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.transactionId}</p>
-              </div>
-
-              <div class="flex gap-2 pt-2">
-                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors view-details-btn" data-order-id="${order.id}">
-                  View Details
-                </button>
-                <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors download-receipt-btn" data-order-id="${order.id}">
-                  Receipt
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-      `
-      )
-      .join("");
-
-    document.querySelectorAll(".view-details-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const orderId = btn.getAttribute("data-order-id");
-        openOrderDetails(orderId);
-      });
-    });
-
-    document.querySelectorAll(".download-receipt-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const orderId = btn.getAttribute("data-order-id");
-        downloadReceipt(orderId);
-      });
-    });
-  }
-
-  function openOrderDetails(orderId) {
-    const order = demoOrders.find((o) => o.id === orderId);
-    if (!order) return;
-
-    const modal = document.getElementById("orderDetailModal");
-    const content = document.getElementById("orderDetailContent");
-
-    const statusBadgeClass = {
+    const statusStyles = {
       completed: "bg-emerald-50 text-emerald-600",
       pending: "bg-amber-50 text-amber-600",
       failed: "bg-red-50 text-brand-red",
     };
 
-    const statusClass = statusBadgeClass[order.status] || "bg-slate-100 text-slate-500";
+    function renderOrders(orders) {
+      const countEl = document.getElementById("orderCount");
+      countEl.textContent = `${orders.length} of ${demoOrders.length} orders`;
 
-    content.innerHTML = `
-      <div class="space-y-4">
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="text-xs text-slate-500 uppercase font-semibold">Order ID</p>
-            <p class="font-display font-bold text-brand-red text-lg">#${order.id}</p>
-          </div>
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase ${statusClass}">
-            ${order.status}
-          </span>
-        </div>
+      if (orders.length === 0) {
+        document.getElementById("noOrdersMessage")?.classList.remove("hidden");
+        ordersList.classList.add("hidden");
+        return;
+      }
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Date</p>
-          <p class="text-sm text-slate-700">${order.date}</p>
-        </div>
+      ordersList.classList.remove("hidden");
+      document.getElementById("noOrdersMessage")?.classList.add("hidden");
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Package</p>
-          <p class="text-sm font-semibold text-slate-800">${order.package}</p>
-        </div>
+      ordersList.innerHTML = orders
+        .map(
+          (order) => `
+          <article class="p-5 hover:bg-slate-50/50 transition-colors">
+            <div class="grid sm:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-sm text-slate-500">Order ID</p>
+                    <p class="font-display font-bold text-brand-red text-lg">#${order.id}</p>
+                  </div>
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase ${statusStyles[order.status] || "bg-slate-100 text-slate-500"}">
+                    ${order.status}
+                  </span>
+                </div>
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Price</p>
-          <p class="font-display font-bold text-brand-red text-lg">৳${order.price}</p>
-        </div>
+                <div class="flex items-center gap-2 text-sm text-slate-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" /><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  ${order.date}
+                </div>
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Player ID</p>
-          <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.playerId}</p>
-        </div>
+                <div class="space-y-2 pt-1">
+                  <div>
+                    <p class="text-xs text-slate-500 uppercase font-semibold">Package</p>
+                    <p class="font-semibold text-slate-800">${order.package}</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 uppercase font-semibold">Price</p>
+                    <p class="font-display font-bold text-brand-red text-lg">৳${order.price}</p>
+                  </div>
+                </div>
+              </div>
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Transaction ID</p>
-          <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.transactionId}</p>
-        </div>
+              <div class="space-y-2 sm:border-l sm:border-slate-100 sm:pl-6">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase font-semibold">Player ID</p>
+                  <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.playerId}</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 uppercase font-semibold">Transaction ID</p>
+                  <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.transactionId}</p>
+                </div>
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Payment Method</p>
-          <p class="text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">Wallet Pay</p>
-        </div>
+                <div class="flex gap-2 pt-2">
+                  <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors view-details-btn" data-order-id="${order.id}">
+                    View Details
+                  </button>
+                  <button type="button" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors download-receipt-btn" data-order-id="${order.id}">
+                    Receipt
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>`
+        )
+        .join("");
 
-        <div class="border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500 uppercase font-semibold mb-2">Status Details</p>
-          <p class="text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.status === "completed" ? "Delivered successfully" : order.status === "pending" ? "Processing your order" : "Payment failed, please retry"}</p>
-        </div>
-      </div>
-    `;
+      ordersList.querySelectorAll(".view-details-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openOrderDetails(btn.getAttribute("data-order-id"));
+        });
+      });
 
-    modal.classList.remove("hidden");
-  }
-
- function downloadReceipt(orderId) {
-  const order = demoOrders.find((o) => o.id === orderId);
-  if (!order) return;
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  let yPosition = 20;
-  const lineHeight = 7;
-  const margin = 15;
-  const contentWidth = pageWidth - margin * 2;
-
-  // Title_
-  doc.setFontSize(16);
-  doc.setFont(undefined, "bold");
-  doc.text("ALIF TOPUP - ORDER RECEIPT", margin, yPosition);
-  yPosition += lineHeight * 2;
-
-  // Divider_
-  doc.setDrawColor(200, 200, 200);
-  doc.line(margin, yPosition, pageWidth - margin, yPosition);
-  yPosition += lineHeight;
-
-  // Order Header_
-  doc.setFontSize(10);
-  doc.setFont(undefined, "bold");
-  doc.text(`Order ID: #${order.id}`, margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(9);
-  doc.text(`Date: ${order.date}`, margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.text(`Status: ${order.status.toUpperCase()}`, margin, yPosition);
-  yPosition += lineHeight * 2;
-
-  // Product Details Section_
-  doc.setFontSize(10);
-  doc.setFont(undefined, "bold");
-  doc.text("PRODUCT DETAILS", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setDrawColor(200, 200, 200);
-  doc.line(margin, yPosition, pageWidth - margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(9);
-  doc.text(`Package: ${order.package}`, margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setFont(undefined, "bold");
-  doc.text(`Price: ৳${order.price}`, margin, yPosition);
-  yPosition += lineHeight * 2;
-
-  // Account Details Section_
-  doc.setFontSize(10);
-  doc.setFont(undefined, "bold");
-  doc.text("ACCOUNT DETAILS", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setDrawColor(200, 200, 200);
-  doc.line(margin, yPosition, pageWidth - margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(9);
-  doc.text(`Player ID: ${order.playerId}`, margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.text(`Transaction ID: ${order.transactionId}`, margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.text("Payment Method: Wallet Pay", margin, yPosition);
-  yPosition += lineHeight * 2;
-
-  // Status Details_
-  const statusMessage = order.status === "completed" ? "Delivered successfully" : order.status === "pending" ? "Processing your order" : "Payment failed, please retry";
-
-  doc.setFont(undefined, "bold");
-  doc.text("Status Details:", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(8);
-  const wrappedText = doc.splitTextToSize(statusMessage, contentWidth - 5);
-  doc.text(wrappedText, margin, yPosition);
-  yPosition += lineHeight * 2;
-
-  // Support Section_
-  doc.setFontSize(10);
-  doc.setFont(undefined, "bold");
-  doc.text("SUPPORT", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setDrawColor(200, 200, 200);
-  doc.line(margin, yPosition, pageWidth - margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.setFont(undefined, "normal");
-  doc.setFontSize(8);
-  doc.text("For any issues, contact us:", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.text("Telegram: @aliftopup", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.text("WhatsApp: +880XXXXXXXXXX", margin, yPosition);
-  yPosition += lineHeight;
-
-  doc.text("Email: support@aliftopup.com", margin, yPosition);
-  yPosition += lineHeight * 2;
-
-  // Footer_
-  doc.setFontSize(8);
-  doc.setFont(undefined, "italic");
-  doc.text("Thank you for your purchase!", margin, yPosition);
-
-  // Download_
-  doc.save(`Receipt-${order.id}.pdf`);
-}
-
-  document.getElementById("closeOrderModal")?.addEventListener("click", () => {
-    document.getElementById("orderDetailModal")?.classList.add("hidden");
-  });
-
-  document.getElementById("orderDetailModal")?.addEventListener("click", (e) => {
-    if (e.target.id === "orderDetailModal") {
-      document.getElementById("orderDetailModal")?.classList.add("hidden");
+      ordersList.querySelectorAll(".download-receipt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          downloadReceipt(btn.getAttribute("data-order-id"));
+        });
+      });
     }
-  });
 
-  document.getElementById("searchOrders")?.addEventListener("input", (e) => {
-    const query = e.target.value.toLowerCase();
-    const status = document.getElementById("filterStatus")?.value;
+    function openOrderDetails(orderId) {
+      const order = demoOrders.find((o) => o.id === orderId);
+      if (!order) return;
 
-    filteredOrders = demoOrders.filter((order) => {
-      const matchesSearch =
-        order.id.includes(query) ||
-        order.package.toLowerCase().includes(query) ||
-        order.playerId.includes(query) ||
-        order.transactionId.includes(query);
+      const modal = document.getElementById("orderDetailModal");
+      const content = document.getElementById("orderDetailContent");
 
-      const matchesStatus = !status || order.status === status;
+      const statusBadgeClass = {
+        completed: "bg-emerald-50 text-emerald-600",
+        pending: "bg-amber-50 text-amber-600",
+        failed: "bg-red-50 text-brand-red",
+      };
+      const statusClass = statusBadgeClass[order.status] || "bg-slate-100 text-slate-500";
+      const statusDetail =
+        order.status === "completed"
+          ? "Delivered successfully"
+          : order.status === "pending"
+          ? "Processing your order"
+          : "Payment failed, please retry";
 
-      return matchesSearch && matchesStatus;
+      content.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs text-slate-500 uppercase font-semibold">Order ID</p>
+              <p class="font-display font-bold text-brand-red text-lg">#${order.id}</p>
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase ${statusClass}">
+              ${order.status}
+            </span>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Date</p>
+            <p class="text-sm text-slate-700">${order.date}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Package</p>
+            <p class="text-sm font-semibold text-slate-800">${order.package}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Price</p>
+            <p class="font-display font-bold text-brand-red text-lg">৳${order.price}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Player ID</p>
+            <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.playerId}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Transaction ID</p>
+            <p class="font-mono text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${order.transactionId}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Payment Method</p>
+            <p class="text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">Wallet Pay</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500 uppercase font-semibold mb-2">Status Details</p>
+            <p class="text-sm text-slate-700 bg-slate-100 rounded px-2.5 py-1.5">${statusDetail}</p>
+          </div>
+        </div>`;
+
+      modal.classList.remove("hidden");
+    }
+
+    function downloadReceipt(orderId) {
+      const order = demoOrders.find((o) => o.id === orderId);
+      if (!order) return;
+
+      if (!window.jspdf) {
+        console.error("[orders] jsPDF is not loaded — receipt download unavailable on this page");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      let yPosition = 20;
+      const lineHeight = 7;
+      const margin = 15;
+      const contentWidth = pageWidth - margin * 2;
+
+      doc.setFontSize(16);
+      doc.setFont(undefined, "bold");
+      doc.text("ALIF TOPUP - ORDER RECEIPT", margin, yPosition);
+      yPosition += lineHeight * 2;
+
+      doc.setDrawColor(200, 200, 200);
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += lineHeight;
+
+      doc.setFontSize(10);
+      doc.setFont(undefined, "bold");
+      doc.text(`Order ID: #${order.id}`, margin, yPosition);
+      yPosition += lineHeight;
+
+      doc.setFont(undefined, "normal");
+      doc.setFontSize(9);
+      doc.text(`Date: ${order.date}`, margin, yPosition);
+      yPosition += lineHeight;
+      doc.text(`Status: ${order.status.toUpperCase()}`, margin, yPosition);
+      yPosition += lineHeight * 2;
+
+      doc.setFontSize(10);
+      doc.setFont(undefined, "bold");
+      doc.text("PRODUCT DETAILS", margin, yPosition);
+      yPosition += lineHeight;
+      doc.setDrawColor(200, 200, 200);
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += lineHeight;
+
+      doc.setFont(undefined, "normal");
+      doc.setFontSize(9);
+      doc.text(`Package: ${order.package}`, margin, yPosition);
+      yPosition += lineHeight;
+      doc.setFont(undefined, "bold");
+      doc.text(`Price: ৳${order.price}`, margin, yPosition);
+      yPosition += lineHeight * 2;
+
+      doc.setFontSize(10);
+      doc.setFont(undefined, "bold");
+      doc.text("ACCOUNT DETAILS", margin, yPosition);
+      yPosition += lineHeight;
+      doc.setDrawColor(200, 200, 200);
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += lineHeight;
+
+      doc.setFont(undefined, "normal");
+      doc.setFontSize(9);
+      doc.text(`Player ID: ${order.playerId}`, margin, yPosition);
+      yPosition += lineHeight;
+      doc.text(`Transaction ID: ${order.transactionId}`, margin, yPosition);
+      yPosition += lineHeight;
+      doc.text("Payment Method: Wallet Pay", margin, yPosition);
+      yPosition += lineHeight * 2;
+
+      const statusMessage =
+        order.status === "completed"
+          ? "Delivered successfully"
+          : order.status === "pending"
+          ? "Processing your order"
+          : "Payment failed, please retry";
+
+      doc.setFont(undefined, "bold");
+      doc.text("Status Details:", margin, yPosition);
+      yPosition += lineHeight;
+      doc.setFont(undefined, "normal");
+      doc.setFontSize(8);
+      const wrappedText = doc.splitTextToSize(statusMessage, contentWidth - 5);
+      doc.text(wrappedText, margin, yPosition);
+      yPosition += lineHeight * 2;
+
+      doc.setFontSize(10);
+      doc.setFont(undefined, "bold");
+      doc.text("SUPPORT", margin, yPosition);
+      yPosition += lineHeight;
+      doc.setDrawColor(200, 200, 200);
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += lineHeight;
+
+      doc.setFont(undefined, "normal");
+      doc.setFontSize(8);
+      doc.text("For any issues, contact us:", margin, yPosition);
+      yPosition += lineHeight;
+      doc.text("Telegram: @aliftopup", margin, yPosition);
+      yPosition += lineHeight;
+      doc.text("WhatsApp: +880XXXXXXXXXX", margin, yPosition);
+      yPosition += lineHeight;
+      doc.text("Email: support@aliftopup.com", margin, yPosition);
+      yPosition += lineHeight * 2;
+
+      doc.setFontSize(8);
+      doc.setFont(undefined, "italic");
+      doc.text("Thank you for your purchase!", margin, yPosition);
+
+      doc.save(`Receipt-${order.id}.pdf`);
+    }
+
+    document.getElementById("closeOrderModal")?.addEventListener("click", () => {
+      document.getElementById("orderDetailModal")?.classList.add("hidden");
     });
 
-    renderOrders(filteredOrders);
-  });
-
-  document.getElementById("filterStatus")?.addEventListener("change", (e) => {
-    const status = e.target.value;
-    const query = document.getElementById("searchOrders")?.value.toLowerCase() || "";
-
-    filteredOrders = demoOrders.filter((order) => {
-      const matchesSearch =
-        order.id.includes(query) ||
-        order.package.toLowerCase().includes(query) ||
-        order.playerId.includes(query) ||
-        order.transactionId.includes(query);
-
-      const matchesStatus = !status || order.status === status;
-
-      return matchesSearch && matchesStatus;
-    });
-
-    renderOrders(filteredOrders);
-  });
-
-  renderOrders(filteredOrders);
-}
-
-/**
- * Initializes the contact page functionality
- */
-function initContactPage() {
-  const faqContainer = document.getElementById("faqContainer");
-  if (!faqContainer) return;
-
-  faqContainer.innerHTML = demoFAQs
-    .map(
-      (faq, index) => `
-      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <button type="button" class="w-full px-6 py-4 text-left hover:bg-slate-50 transition-colors faq-toggle" data-index="${index}">
-          <div class="flex items-center justify-between gap-4">
-            <p class="font-semibold text-slate-900">${faq.question}</p>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 shrink-0 transform transition-transform faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </div>
-        </button>
-        <div class="hidden overflow-hidden faq-content">
-          <div class="px-6 py-4 border-t border-slate-100 text-sm text-slate-600">
-            ${faq.answer}
-          </div>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-
-  // FAQ toggle click handlers_
-  document.querySelectorAll(".faq-toggle").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const content = btn.parentElement.querySelector(".faq-content");
-      const icon = btn.querySelector(".faq-icon");
-      const isOpen = !content.classList.contains("hidden");
-
-      // Close all other FAQs_
-      document.querySelectorAll(".faq-content").forEach((c) => c.classList.add("hidden"));
-      document.querySelectorAll(".faq-icon").forEach((i) => i.classList.remove("rotate-180"));
-
-      // Toggle current FAQ_
-      if (!isOpen) {
-        content.classList.remove("hidden");
-        icon.classList.add("rotate-180");
+    document.getElementById("orderDetailModal")?.addEventListener("click", (event) => {
+      if (event.target.id === "orderDetailModal") {
+        document.getElementById("orderDetailModal")?.classList.add("hidden");
       }
     });
-});
 
-// Contact form submission_
-document.getElementById("contactForm")?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  console.info("[demo] Contact form submitted", {
-    name: document.getElementById("contactName").value,
-    email: document.getElementById("contactEmail").value,
-    phone: document.getElementById("contactPhone").value,
-    subject: document.getElementById("contactSubject").value,
-    message: document.getElementById("contactMessage").value,
-  });
-  alert("Thanks! We'll get back to you soon.");
-  e.target.reset();
-});
-}
+    function applyFilters() {
+      const query = document.getElementById("searchOrders")?.value.toLowerCase() || "";
+      const status = document.getElementById("filterStatus")?.value || "";
 
-  /* ----------------------------------------------------------------------
-     Bootstrapping
-     ---------------------------------------------------------------------- */
+      filteredOrders = demoOrders.filter((order) => {
+        const matchesSearch =
+          order.id.includes(query) ||
+          order.package.toLowerCase().includes(query) ||
+          order.playerId.includes(query) ||
+          order.transactionId.includes(query);
+        const matchesStatus = !status || order.status === status;
+        return matchesSearch && matchesStatus;
+      });
+
+      renderOrders(filteredOrders);
+    }
+
+    document.getElementById("searchOrders")?.addEventListener("input", applyFilters);
+    document.getElementById("filterStatus")?.addEventListener("change", applyFilters);
+
+    renderOrders(filteredOrders);
+  }
+
+  function initContactPage() {
+    const faqContainer = document.getElementById("faqContainer");
+    if (!faqContainer) return;
+
+    faqContainer.innerHTML = demoFAQs
+      .map(
+        (faq, index) => `
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <button type="button" class="w-full px-6 py-4 text-left hover:bg-slate-50 transition-colors faq-toggle" data-index="${index}">
+            <div class="flex items-center justify-between gap-4">
+              <p class="font-semibold text-slate-900">${faq.question}</p>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 shrink-0 transform transition-transform faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </button>
+          <div class="hidden overflow-hidden faq-content">
+            <div class="px-6 py-4 border-t border-slate-100 text-sm text-slate-600">
+              ${faq.answer}
+            </div>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    faqContainer.querySelectorAll(".faq-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const content = btn.parentElement.querySelector(".faq-content");
+        const icon = btn.querySelector(".faq-icon");
+        const isOpen = !content.classList.contains("hidden");
+
+        faqContainer.querySelectorAll(".faq-content").forEach((c) => c.classList.add("hidden"));
+        faqContainer.querySelectorAll(".faq-icon").forEach((i) => i.classList.remove("rotate-180"));
+
+        if (!isOpen) {
+          content.classList.remove("hidden");
+          icon.classList.add("rotate-180");
+        }
+      });
+    });
+
+    document.getElementById("contactForm")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      console.info("[demo] Contact form submitted (no backend wired yet)", {
+        name: document.getElementById("contactName").value,
+        email: document.getElementById("contactEmail").value,
+        phone: document.getElementById("contactPhone").value,
+        subject: document.getElementById("contactSubject").value,
+        message: document.getElementById("contactMessage").value,
+      });
+      event.target.reset();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
-    // Header/footer must be in the DOM before we wire up buttons that live
-    // inside them (menu toggle, wallet button, quick-help button, etc.)
     await loadPartials();
 
     renderProductGrid();
