@@ -164,7 +164,7 @@
       <main class="flex-1 px-4 sm:px-6 py-6 space-y-5">
 
         <div class="flex items-center justify-between gap-3">
-          <p class="text-sm text-slate-500"><span id="categoryCount">0</span> categories · <span id="packageCount">0</span> packages total</p>
+          <p class="text-sm text-slate-500"><span id="categoryCount">0</span> categories · <span id="subcategoryCount">0</span> subcategories · <span id="packageCount">0</span> packages total</p>
           <button id="addCategoryBtn" type="button" class="flex items-center gap-1.5 bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
             Add Category
@@ -195,12 +195,15 @@
           <input id="categoryTitleInput" type="text" placeholder="e.g. Free Fire TopUp (BD)" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
         </div>
         <div>
-          <label for="categoryImageInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Category Image URL</label>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Category Image</label>
           <div class="flex items-center gap-3">
             <img id="categoryImagePreview" src="https://placehold.co/80x80" alt="" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0" />
-            <input id="categoryImageInput" type="text" placeholder="https://placehold.co/80x80" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
+            <label for="categoryImageFile" class="flex-1 min-w-0 cursor-pointer border border-dashed border-slate-300 rounded-lg px-3 py-2.5 text-sm text-slate-500 hover:border-cyan-400 hover:text-slate-700 transition-colors text-center">
+              <span id="categoryImageFileLabel">Click to upload image</span>
+              <input id="categoryImageFile" type="file" accept="image/*" class="hidden" />
+            </label>
           </div>
-          <p class="text-xs text-slate-400 mt-1.5">Paste an image URL — preview updates automatically.</p>
+          <p class="text-xs text-slate-400 mt-1.5">PNG or JPG — this is a local preview only (no server upload wired yet).</p>
         </div>
         <div class="flex gap-3 pt-1">
           <button type="button" id="cancelCategoryBtn" class="flex-1 border border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Cancel</button>
@@ -235,9 +238,51 @@
           <input id="packageDiscountInput" type="text" placeholder="e.g. 10" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
           <p class="text-xs text-slate-400 mt-1.5">Leave blank or 0 for no discount. Final price is calculated automatically.</p>
         </div>
+        <div>
+          <label for="packageStockInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Stock Quantity</label>
+          <input id="packageStockInput" type="text" placeholder="e.g. 100" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
+          <p class="text-xs text-slate-400 mt-1.5">Set to 0 to mark this package as out of stock.</p>
+        </div>
+        <div class="flex items-center justify-between border border-slate-200 rounded-lg px-3.5 py-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-700">Visible on Storefront</p>
+            <p class="text-xs text-slate-400">Hidden packages won't show to customers</p>
+          </div>
+          <label class="admin-switch">
+            <input id="packageVisibleInput" type="checkbox" checked />
+            <span class="admin-switch-track"></span>
+          </label>
+        </div>
         <div class="flex gap-3 pt-1">
           <button type="button" id="cancelPackageBtn" class="flex-1 border border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Cancel</button>
           <button type="submit" class="flex-1 bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-2.5 text-sm transition-colors">Save Package</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================= SUBCATEGORY MODAL (Add / Edit) ============================= -->
+  <div id="subcategoryModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4" aria-hidden="true">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-md w-full">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h2 id="subcategoryModalTitle" class="font-display font-bold text-slate-900">Add Subcategory</h2>
+        <button id="closeSubcategoryModal" type="button" aria-label="Close" class="text-slate-400 hover:text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="subcategoryForm" novalidate class="px-5 py-4 space-y-4">
+        <p class="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">
+          Subcategory of: <span id="subcategoryParentName" class="font-semibold text-slate-700">—</span>
+        </p>
+        <div>
+          <label for="subcategoryTitleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Subcategory Title</label>
+          <input id="subcategoryTitleInput" type="text" placeholder="e.g. Weekly Diamond Packs" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400" />
+        </div>
+        <div class="flex gap-3 pt-1">
+          <button type="button" id="cancelSubcategoryBtn" class="flex-1 border border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Cancel</button>
+          <button type="submit" class="flex-1 bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-2.5 text-sm transition-colors">Save Subcategory</button>
         </div>
       </form>
     </div>

@@ -68,7 +68,6 @@
 (() => {
   "use strict";
 
-  // Page guard — bail out immediately on any page that isn't the dashboard.
   if (!document.getElementById("statCardsGrid")) return;
 
   const demoStats = [
@@ -252,7 +251,6 @@
 (() => {
   "use strict";
 
-  // Page guard — bail out immediately on any page that isn't Manage Orders.
   if (!document.getElementById("ordersTableBody")) return;
 
   const demoOrders = [
@@ -482,11 +480,15 @@
 /* =========================================================================
    Products / Categories page — demo data + rendering
    Guarded: only runs if #categoryList exists (products.html only).
+
+   Data model:
+   category = { id, title, image (data URL or placeholder URL), packages[], subcategories[] }
+   subcategory = { id, title, packages[] }
+   package = { id, label, price, discount (%), stock (qty), visible (bool) }
    ========================================================================= */
 (() => {
   "use strict";
 
-  // Page guard — bail out immediately on any page that isn't Products.
   if (!document.getElementById("categoryList")) return;
 
   const demoCategories = [
@@ -495,14 +497,24 @@
       title: "Free Fire TopUp (BD)",
       image: "https://placehold.co/80x80/7c1fa0/ffffff?text=ID+Code",
       packages: [
-        { id: "monthly", label: "Monthly", price: 790, discount: 10 },
-        { id: "weekly", label: "Weekly", price: 158, discount: 0 },
-        { id: "d50", label: "50 Diamond", price: 35, discount: 0 },
-        { id: "d25", label: "25 Diamond", price: 20, discount: 0 },
-        { id: "d115", label: "115 Diamond", price: 79, discount: 0 },
-        { id: "d240", label: "240 Diamond", price: 158, discount: 15 },
-        { id: "d355", label: "355 Diamond", price: 237, discount: 0 },
-        { id: "d480", label: "480 Diamond", price: 316, discount: 0 },
+        { id: "monthly", label: "Monthly", price: 790, discount: 10, stock: 42, visible: true },
+        { id: "weekly", label: "Weekly", price: 158, discount: 0, stock: 65, visible: true },
+        { id: "d50", label: "50 Diamond", price: 35, discount: 0, stock: 120, visible: true },
+        { id: "d25", label: "25 Diamond", price: 20, discount: 0, stock: 0, visible: true },
+        { id: "d115", label: "115 Diamond", price: 79, discount: 0, stock: 88, visible: true },
+        { id: "d240", label: "240 Diamond", price: 158, discount: 15, stock: 30, visible: true },
+        { id: "d355", label: "355 Diamond", price: 237, discount: 0, stock: 12, visible: false },
+        { id: "d480", label: "480 Diamond", price: 316, discount: 0, stock: 9, visible: true },
+      ],
+      subcategories: [
+        {
+          id: "ff-lite-diamonds",
+          title: "Lite Diamond Packs",
+          packages: [
+            { id: "d10", label: "10 Diamond", price: 10, discount: 0, stock: 200, visible: true },
+            { id: "d5", label: "5 Diamond", price: 6, discount: 0, stock: 150, visible: true },
+          ],
+        },
       ],
     },
     {
@@ -510,58 +522,179 @@
       title: "Weekly & Monthly Combo",
       image: "https://placehold.co/80x80/b45309/ffffff?text=Combo",
       packages: [
-        { id: "weekly-combo", label: "Weekly Membership", price: 158, discount: 0 },
-        { id: "monthly-combo", label: "Monthly Membership", price: 790, discount: 20 },
+        { id: "weekly-combo", label: "Weekly Membership", price: 158, discount: 0, stock: 55, visible: true },
+        { id: "monthly-combo", label: "Monthly Membership", price: 790, discount: 20, stock: 18, visible: true },
       ],
+      subcategories: [],
     },
     {
       id: "weekly-lite-bd",
       title: "Weekly Lite (BD Server)",
       image: "https://placehold.co/80x80/1d4ed8/ffffff?text=Lite",
-      packages: [{ id: "weekly-lite", label: "Weekly Lite", price: 99, discount: 0 }],
+      packages: [{ id: "weekly-lite", label: "Weekly Lite", price: 99, discount: 0, stock: 40, visible: true }],
+      subcategories: [],
     },
     {
       id: "new-level-up-pass",
       title: "New Level Up Pass",
       image: "https://placehold.co/80x80/9d174d/ffffff?text=Level+Up",
-      packages: [{ id: "level-up-pass", label: "Level Up Pass", price: 190, discount: 0 }],
+      packages: [{ id: "level-up-pass", label: "Level Up Pass", price: 190, discount: 0, stock: 25, visible: true }],
+      subcategories: [],
     },
     {
       id: "e-badge-evo-access",
       title: "E-Badge/Evo Access (BD)",
       image: "https://placehold.co/80x80/be123c/ffffff?text=Evo",
-      packages: [{ id: "evo-access", label: "Evo Access", price: 129, discount: 0 }],
+      packages: [{ id: "evo-access", label: "Evo Access", price: 129, discount: 0, stock: 0, visible: true }],
+      subcategories: [],
     },
   ];
 
   const expandedIds = new Set([demoCategories[0].id]);
 
-  // Discount is stored as a percentage (0 = no discount). This computes the
-  // final price a customer would pay; swap for server-calculated values once
-  // there's a real backend.
   function getFinalPrice(pkg) {
     const discount = Number(pkg.discount) || 0;
     if (discount <= 0) return pkg.price;
     return Math.round(pkg.price - (pkg.price * discount) / 100);
   }
 
+  function findCategory(categoryId) {
+    return demoCategories.find((c) => c.id === categoryId);
+  }
+
+  function findPackageOwner(categoryId, subcategoryId) {
+    const category = findCategory(categoryId);
+    if (!category) return null;
+    if (!subcategoryId) return category;
+    return category.subcategories.find((s) => s.id === subcategoryId) || null;
+  }
+
+  function findPackage(categoryId, subcategoryId, packageId) {
+    const owner = findPackageOwner(categoryId, subcategoryId);
+    return owner?.packages.find((p) => p.id === packageId) || null;
+  }
+
+  function renderPackageTable(categoryId, subcategoryId, packages) {
+    const subAttr = subcategoryId ? ` data-subcategory-id="${subcategoryId}"` : "";
+    return `
+      <div class="admin-scroll-x">
+        <table class="admin-table w-full">
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Visibility</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${packages
+              .map((pkg) => {
+                const discount = Number(pkg.discount) || 0;
+                const finalPrice = getFinalPrice(pkg);
+                const priceCell = discount > 0
+                  ? `
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-semibold text-brand-red">৳ ${finalPrice.toLocaleString("en-US")}</span>
+                      <span class="text-xs text-slate-400 line-through">৳ ${pkg.price.toLocaleString("en-US")}</span>
+                      <span class="admin-badge bg-emerald-50 text-emerald-600">-${discount}%</span>
+                    </div>`
+                  : `<span class="font-semibold text-brand-red">৳ ${pkg.price.toLocaleString("en-US")}</span>`;
+                const stock = Number(pkg.stock) || 0;
+                const stockBadge = stock > 0
+                  ? `<span class="admin-badge bg-emerald-50 text-emerald-600">In Stock</span> <span class="text-xs text-slate-400">(${stock})</span>`
+                  : `<span class="admin-badge bg-red-50 text-brand-red">Out of Stock</span>`;
+                return `
+              <tr>
+                <td class="font-medium text-slate-800">${pkg.label}</td>
+                <td>${priceCell}</td>
+                <td class="whitespace-nowrap">${stockBadge}</td>
+                <td>
+                  <label class="admin-switch" title="${pkg.visible ? "Visible — click to hide" : "Hidden — click to show"}">
+                    <input type="checkbox" class="toggle-visible-input" data-category-id="${categoryId}"${subAttr} data-package-id="${pkg.id}" ${pkg.visible ? "checked" : ""} />
+                    <span class="admin-switch-track"></span>
+                  </label>
+                </td>
+                <td>
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button type="button" class="admin-action-btn edit-package-btn" data-category-id="${categoryId}"${subAttr} data-package-id="${pkg.id}" aria-label="Edit package">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
+                    </button>
+                    <button type="button" class="admin-action-btn is-reject delete-package-btn" data-category-id="${categoryId}"${subAttr} data-package-id="${pkg.id}" aria-label="Delete package">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" /></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>`;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3.5">
+        <button type="button" class="add-package-btn flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline" data-category-id="${categoryId}"${subAttr}>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
+          Add Package
+        </button>
+      </div>`;
+  }
+
   function renderCategories() {
     const list = document.getElementById("categoryList");
     document.getElementById("categoryCount").textContent = demoCategories.length;
-    document.getElementById("packageCount").textContent = demoCategories.reduce((sum, c) => sum + c.packages.length, 0);
+    document.getElementById("subcategoryCount").textContent = demoCategories.reduce((sum, c) => sum + c.subcategories.length, 0);
+    document.getElementById("packageCount").textContent = demoCategories.reduce(
+      (sum, c) => sum + c.packages.length + c.subcategories.reduce((s, sub) => s + sub.packages.length, 0),
+      0
+    );
 
     list.innerHTML = demoCategories
       .map((category) => {
         const isOpen = expandedIds.has(category.id);
+        const totalPackages = category.packages.length + category.subcategories.reduce((s, sub) => s + sub.packages.length, 0);
+
+        const subcategoriesHtml = category.subcategories.length
+          ? `
+            <div class="px-5 pb-4 space-y-3">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide pt-3">Subcategories</p>
+              ${category.subcategories
+                .map(
+                  (sub) => `
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                  <div class="flex items-center gap-3 px-4 py-3 bg-slate-50/60">
+                    <div class="flex-1 min-w-0">
+                      <p class="font-semibold text-slate-800 truncate">${sub.title}</p>
+                      <p class="text-xs text-slate-400 mt-0.5">${sub.packages.length} package${sub.packages.length === 1 ? "" : "s"}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" class="admin-action-btn edit-subcategory-btn" data-category-id="${category.id}" data-subcategory-id="${sub.id}" aria-label="Edit subcategory">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
+                      </button>
+                      <button type="button" class="admin-action-btn is-reject delete-subcategory-btn" data-category-id="${category.id}" data-subcategory-id="${sub.id}" aria-label="Delete subcategory">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                  ${renderPackageTable(category.id, sub.id, sub.packages)}
+                </div>`
+                )
+                .join("")}
+            </div>`
+          : "";
+
         return `
         <article class="admin-card overflow-hidden" data-category-id="${category.id}">
           <button type="button" class="category-toggle w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50/60 transition-colors" data-category-id="${category.id}">
             <img src="${category.image}" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0" />
             <div class="flex-1 min-w-0">
               <p class="font-display font-bold text-slate-900 truncate">${category.title}</p>
-              <p class="text-xs text-slate-400 mt-0.5">${category.packages.length} package${category.packages.length === 1 ? "" : "s"}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${totalPackages} package${totalPackages === 1 ? "" : "s"}${category.subcategories.length ? ` · ${category.subcategories.length} subcategor${category.subcategories.length === 1 ? "y" : "ies"}` : ""}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <button type="button" class="admin-action-btn add-subcategory-btn" data-category-id="${category.id}" aria-label="Add subcategory" title="Add subcategory">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path stroke-linecap="round" d="M12 11v5M9.5 13.5h5"/></svg>
+              </button>
               <button type="button" class="admin-action-btn edit-category-btn" data-category-id="${category.id}" aria-label="Edit category">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
               </button>
@@ -575,54 +708,8 @@
           </button>
 
           <div class="${isOpen ? "" : "hidden"} border-t border-slate-100">
-            <div class="admin-scroll-x">
-              <table class="admin-table w-full">
-                <thead>
-                  <tr>
-                    <th>Package</th>
-                    <th>Price</th>
-                    <th class="text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${category.packages
-                    .map((pkg) => {
-                      const discount = Number(pkg.discount) || 0;
-                      const finalPrice = getFinalPrice(pkg);
-                      const priceCell = discount > 0
-                        ? `
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-semibold text-brand-red">৳ ${finalPrice.toLocaleString("en-US")}</span>
-                            <span class="text-xs text-slate-400 line-through">৳ ${pkg.price.toLocaleString("en-US")}</span>
-                            <span class="admin-badge bg-emerald-50 text-emerald-600">-${discount}%</span>
-                          </div>`
-                        : `<span class="font-semibold text-brand-red">৳ ${pkg.price.toLocaleString("en-US")}</span>`;
-                      return `
-                    <tr>
-                      <td class="font-medium text-slate-800">${pkg.label}</td>
-                      <td>${priceCell}</td>
-                      <td>
-                        <div class="flex items-center justify-end gap-1.5">
-                          <button type="button" class="admin-action-btn edit-package-btn" data-category-id="${category.id}" data-package-id="${pkg.id}" aria-label="Edit package">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
-                          </button>
-                          <button type="button" class="admin-action-btn is-reject delete-package-btn" data-category-id="${category.id}" data-package-id="${pkg.id}" aria-label="Delete package">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" /></svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>`;
-                    })
-                    .join("")}
-                </tbody>
-              </table>
-            </div>
-            <div class="px-5 py-3.5">
-              <button type="button" class="add-package-btn flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline" data-category-id="${category.id}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
-                Add Package
-              </button>
-            </div>
+            ${renderPackageTable(category.id, null, category.packages)}
+            ${subcategoriesHtml}
           </div>
         </article>`;
       })
@@ -646,46 +733,88 @@
 
     document.querySelectorAll(".delete-category-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const category = demoCategories.find((c) => c.id === btn.getAttribute("data-category-id"));
+        const category = findCategory(btn.getAttribute("data-category-id"));
         openDeleteConfirm(`"${category?.title}" ক্যাটাগরিটি ডিলিট করতে চান?`);
       });
     });
 
+    document.querySelectorAll(".add-subcategory-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openSubcategoryModal(btn.getAttribute("data-category-id"), null));
+    });
+
+    document.querySelectorAll(".edit-subcategory-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openSubcategoryModal(btn.getAttribute("data-category-id"), btn.getAttribute("data-subcategory-id")));
+    });
+
+    document.querySelectorAll(".delete-subcategory-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const category = findCategory(btn.getAttribute("data-category-id"));
+        const sub = category?.subcategories.find((s) => s.id === btn.getAttribute("data-subcategory-id"));
+        openDeleteConfirm(`"${sub?.title}" সাবক্যাটাগরিটি ডিলিট করতে চান?`);
+      });
+    });
+
     document.querySelectorAll(".add-package-btn").forEach((btn) => {
-      btn.addEventListener("click", () => openPackageModal(btn.getAttribute("data-category-id"), null));
+      btn.addEventListener("click", () =>
+        openPackageModal(btn.getAttribute("data-category-id"), null, btn.getAttribute("data-subcategory-id"))
+      );
     });
 
     document.querySelectorAll(".edit-package-btn").forEach((btn) => {
-      btn.addEventListener("click", () => openPackageModal(btn.getAttribute("data-category-id"), btn.getAttribute("data-package-id")));
+      btn.addEventListener("click", () =>
+        openPackageModal(btn.getAttribute("data-category-id"), btn.getAttribute("data-package-id"), btn.getAttribute("data-subcategory-id"))
+      );
     });
 
     document.querySelectorAll(".delete-package-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const category = demoCategories.find((c) => c.id === btn.getAttribute("data-category-id"));
-        const pkg = category?.packages.find((p) => p.id === btn.getAttribute("data-package-id"));
+        const pkg = findPackage(btn.getAttribute("data-category-id"), btn.getAttribute("data-subcategory-id"), btn.getAttribute("data-package-id"));
         openDeleteConfirm(`"${pkg?.label}" প্যাকেজটি ডিলিট করতে চান?`);
+      });
+    });
+
+    document.querySelectorAll(".toggle-visible-input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const pkg = findPackage(
+          input.getAttribute("data-category-id"),
+          input.getAttribute("data-subcategory-id"),
+          input.getAttribute("data-package-id")
+        );
+        if (!pkg) return;
+        pkg.visible = input.checked;
+        renderCategories();
       });
     });
   }
 
   const categoryModal = document.getElementById("categoryModal");
   const categoryForm = document.getElementById("categoryForm");
-
-  const categoryImageInput = document.getElementById("categoryImageInput");
+  const categoryImageFile = document.getElementById("categoryImageFile");
+  const categoryImageFileLabel = document.getElementById("categoryImageFileLabel");
   const categoryImagePreview = document.getElementById("categoryImagePreview");
   const defaultCategoryImage = "https://placehold.co/80x80";
 
-  function updateCategoryImagePreview() {
-    if (!categoryImagePreview) return;
-    categoryImagePreview.src = categoryImageInput.value.trim() || defaultCategoryImage;
+  let pendingCategoryImageDataUrl = "";
+
+  function readImageFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      pendingCategoryImageDataUrl = event.target.result;
+      categoryImagePreview.src = pendingCategoryImageDataUrl;
+      categoryImageFileLabel.textContent = file.name;
+    };
+    reader.readAsDataURL(file);
   }
 
   function openCategoryModal(categoryId) {
-    const category = demoCategories.find((c) => c.id === categoryId);
+    const category = findCategory(categoryId);
     document.getElementById("categoryModalTitle").textContent = category ? "Edit Category" : "Add Category";
     document.getElementById("categoryTitleInput").value = category?.title || "";
-    categoryImageInput.value = category?.image || "";
-    updateCategoryImagePreview();
+    pendingCategoryImageDataUrl = category?.image || "";
+    categoryImagePreview.src = pendingCategoryImageDataUrl || defaultCategoryImage;
+    categoryImageFileLabel.textContent = "Click to upload image";
+    categoryImageFile.value = "";
     categoryForm.dataset.editingId = categoryId || "";
     categoryModal.classList.remove("hidden");
   }
@@ -693,19 +822,42 @@
   function closeCategoryModal() {
     categoryModal.classList.add("hidden");
     categoryForm.reset();
+    pendingCategoryImageDataUrl = "";
+    categoryImageFileLabel.textContent = "Click to upload image";
+  }
+
+  const subcategoryModal = document.getElementById("subcategoryModal");
+  const subcategoryForm = document.getElementById("subcategoryForm");
+
+  function openSubcategoryModal(categoryId, subcategoryId) {
+    const category = findCategory(categoryId);
+    const sub = category?.subcategories.find((s) => s.id === subcategoryId);
+    document.getElementById("subcategoryModalTitle").textContent = sub ? "Edit Subcategory" : "Add Subcategory";
+    document.getElementById("subcategoryParentName").textContent = category?.title || "—";
+    document.getElementById("subcategoryTitleInput").value = sub?.title || "";
+    subcategoryForm.dataset.categoryId = categoryId || "";
+    subcategoryForm.dataset.editingId = subcategoryId || "";
+    subcategoryModal.classList.remove("hidden");
+  }
+
+  function closeSubcategoryModal() {
+    subcategoryModal.classList.add("hidden");
+    subcategoryForm.reset();
   }
 
   const packageModal = document.getElementById("packageModal");
   const packageForm = document.getElementById("packageForm");
 
-  function openPackageModal(categoryId, packageId) {
-    const category = demoCategories.find((c) => c.id === categoryId);
-    const pkg = category?.packages.find((p) => p.id === packageId);
+  function openPackageModal(categoryId, packageId, subcategoryId) {
+    const pkg = findPackage(categoryId, subcategoryId, packageId);
     document.getElementById("packageModalTitle").textContent = pkg ? "Edit Package" : "Add Package";
     document.getElementById("packageLabelInput").value = pkg?.label || "";
     document.getElementById("packagePriceInput").value = pkg?.price ?? "";
     document.getElementById("packageDiscountInput").value = pkg?.discount || "";
+    document.getElementById("packageStockInput").value = pkg?.stock ?? "";
+    document.getElementById("packageVisibleInput").checked = pkg ? !!pkg.visible : true;
     packageForm.dataset.categoryId = categoryId || "";
+    packageForm.dataset.subcategoryId = subcategoryId || "";
     packageForm.dataset.editingId = packageId || "";
     packageModal.classList.remove("hidden");
   }
@@ -731,16 +883,30 @@
     document.getElementById("closeCategoryModal").addEventListener("click", closeCategoryModal);
     document.getElementById("cancelCategoryBtn").addEventListener("click", closeCategoryModal);
     categoryModal.addEventListener("click", (e) => { if (e.target === categoryModal) closeCategoryModal(); });
-    categoryImageInput.addEventListener("input", updateCategoryImagePreview);
+    categoryImageFile.addEventListener("change", (e) => readImageFile(e.target.files[0]));
 
     categoryForm.addEventListener("submit", (event) => {
       event.preventDefault();
       console.info("[demo] Category saved (no backend wired yet)", {
         editingId: categoryForm.dataset.editingId || "(new category)",
         title: document.getElementById("categoryTitleInput").value,
-        image: categoryImageInput.value,
+        imageUploaded: !!pendingCategoryImageDataUrl,
       });
       closeCategoryModal();
+    });
+
+    document.getElementById("closeSubcategoryModal").addEventListener("click", closeSubcategoryModal);
+    document.getElementById("cancelSubcategoryBtn").addEventListener("click", closeSubcategoryModal);
+    subcategoryModal.addEventListener("click", (e) => { if (e.target === subcategoryModal) closeSubcategoryModal(); });
+
+    subcategoryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      console.info("[demo] Subcategory saved (no backend wired yet)", {
+        categoryId: subcategoryForm.dataset.categoryId,
+        editingId: subcategoryForm.dataset.editingId || "(new subcategory)",
+        title: document.getElementById("subcategoryTitleInput").value,
+      });
+      closeSubcategoryModal();
     });
 
     document.getElementById("closePackageModal").addEventListener("click", closePackageModal);
@@ -751,10 +917,13 @@
       event.preventDefault();
       console.info("[demo] Package saved (no backend wired yet)", {
         categoryId: packageForm.dataset.categoryId,
+        subcategoryId: packageForm.dataset.subcategoryId || "(none)",
         editingId: packageForm.dataset.editingId || "(new package)",
         label: document.getElementById("packageLabelInput").value,
         price: document.getElementById("packagePriceInput").value,
         discount: document.getElementById("packageDiscountInput").value || 0,
+        stock: document.getElementById("packageStockInput").value || 0,
+        visible: document.getElementById("packageVisibleInput").checked,
       });
       closePackageModal();
     });
@@ -769,6 +938,7 @@
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       closeCategoryModal();
+      closeSubcategoryModal();
       closePackageModal();
       closeDeleteConfirm();
     });
@@ -777,6 +947,7 @@
   });
 })();
 
+
 /* =========================================================================
    Manage Users page — demo data + rendering
    Guarded: only runs if #usersTableBody exists (users.html only).
@@ -784,7 +955,6 @@
 (() => {
   "use strict";
 
-  // Page guard — bail out immediately on any page that isn't Manage Users.
   if (!document.getElementById("usersTableBody")) return;
 
   const demoUsers = [
