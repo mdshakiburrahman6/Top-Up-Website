@@ -1166,3 +1166,431 @@
     renderUsers();
   });
 })();
+
+/* =========================================================================
+   Manage Transactions page — demo data + rendering
+   Guarded: only runs if #txnTableBody exists (transactions.html only).
+   ========================================================================= */
+(() => {
+  "use strict";
+
+  if (!document.getElementById("txnTableBody")) return;
+
+  const demoTransactions = [
+    { id: "TXN-20260510-041", user: "Rafiul Islam", amount: 158, method: "Wallet Pay", status: "success", date: "10-05-2026, 09:41 AM" },
+    { id: "TXN-20260510-040", user: "Sumaiya Akter", amount: 152, method: "bKash", status: "pending", date: "10-05-2026, 09:22 AM" },
+    { id: "TXN-20260510-039", user: "Tanvir Ahmed", amount: 35, method: "Wallet Pay", status: "success", date: "10-05-2026, 08:57 AM" },
+    { id: "TXN-20260510-038", user: "Nusrat Jahan", amount: 790, method: "Nagad", status: "success", date: "10-05-2026, 08:30 AM" },
+    { id: "TXN-20260509-037", user: "Kamrul Hasan", amount: 79, method: "bKash", status: "failed", date: "09-05-2026, 11:52 PM" },
+    { id: "TXN-20260509-036", user: "Farhana Yasmin", amount: 190, method: "Wallet Pay", status: "success", date: "09-05-2026, 10:14 PM" },
+    { id: "TXN-20260509-035", user: "Shakil Mahmud", amount: 716, method: "Nagad", status: "pending", date: "09-05-2026, 09:03 PM" },
+    { id: "TXN-20260509-034", user: "Ismat Ara", amount: 129, method: "bKash", status: "success", date: "09-05-2026, 07:48 PM" },
+    { id: "TXN-20260509-033", user: "Rakibul Hasan", amount: 152, method: "Wallet Pay", status: "pending", date: "09-05-2026, 06:31 PM" },
+    { id: "TXN-20260509-032", user: "Mim Akter", amount: 400, method: "Nagad", status: "success", date: "09-05-2026, 05:12 PM" },
+    { id: "TXN-20260509-031", user: "Jahidul Islam", amount: 20, method: "bKash", status: "failed", date: "09-05-2026, 03:47 PM" },
+    { id: "TXN-20260509-030", user: "Tasnim Rahman", amount: 99, method: "Wallet Pay", status: "success", date: "09-05-2026, 02:03 PM" },
+  ];
+
+  let filteredTxns = [...demoTransactions];
+
+  const statusStyles = {
+    success: "bg-emerald-50 text-emerald-600",
+    pending: "bg-amber-50 text-amber-600",
+    failed: "bg-red-50 text-brand-red",
+  };
+
+  function parseDemoDate(dateStr) {
+    const [datePart] = dateStr.split(",");
+    const [day, month, year] = datePart.trim().split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function renderStats() {
+    const total = demoTransactions.length;
+    const success = demoTransactions.filter((t) => t.status === "success").length;
+    const pending = demoTransactions.filter((t) => t.status === "pending").length;
+    const totalVolume = demoTransactions
+      .filter((t) => t.status === "success")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    document.getElementById("statTotalTxns").textContent = total.toLocaleString("en-US");
+    document.getElementById("statSuccessTxns").textContent = success.toLocaleString("en-US");
+    document.getElementById("statPendingTxns").textContent = pending.toLocaleString("en-US");
+    document.getElementById("statTotalVolume").textContent = `৳ ${totalVolume.toLocaleString("en-US")}`;
+  }
+
+  function renderTxns() {
+    const tbody = document.getElementById("txnTableBody");
+    const table = document.querySelector(".admin-table");
+    const noTxnsMessage = document.getElementById("noTxnsMessage");
+    document.getElementById("txnCount").textContent = `${filteredTxns.length} of ${demoTransactions.length} transactions`;
+
+    if (filteredTxns.length === 0) {
+      tbody.innerHTML = "";
+      table.classList.add("hidden");
+      noTxnsMessage.classList.remove("hidden");
+      return;
+    }
+
+    table.classList.remove("hidden");
+    noTxnsMessage.classList.add("hidden");
+
+    tbody.innerHTML = filteredTxns
+      .map(
+        (txn) => `
+        <tr>
+          <td class="font-mono text-xs font-semibold text-slate-800">${txn.id}</td>
+          <td>${txn.user}</td>
+          <td class="font-semibold text-slate-800">৳ ${txn.amount.toLocaleString("en-US")}</td>
+          <td class="text-slate-500">${txn.method}</td>
+          <td><span class="admin-badge ${statusStyles[txn.status]}">${txn.status}</span></td>
+          <td class="text-slate-500">${txn.date}</td>
+          <td>
+            <div class="flex items-center justify-end">
+              <button type="button" class="admin-action-btn view-txn-btn" data-txn-id="${txn.id}" aria-label="View transaction">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`
+      )
+      .join("");
+
+    tbody.querySelectorAll(".view-txn-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openTxnPanel(btn.getAttribute("data-txn-id")));
+    });
+  }
+
+  // <input type="date"> gives "YYYY-MM-DD". Passing that string straight to
+  // `new Date(...)` parses it as UTC midnight, while parseDemoDate() above
+  // builds transaction dates at LOCAL midnight — in timezones ahead of UTC
+  // (e.g. Bangladesh, UTC+6) that mismatch silently excludes same-day
+  // transactions from the "from" bound. Parsing the parts manually keeps
+  // both sides in local time so the comparison is apples-to-apples.
+  function parseDateInputValue(value) {
+    if (!value) return null;
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function applyFilters() {
+    const query = document.getElementById("txnSearch").value.trim().toLowerCase();
+    const method = document.getElementById("txnMethodFilter").value;
+    const status = document.getElementById("txnStatusFilter").value;
+    const dateFrom = parseDateInputValue(document.getElementById("txnDateFrom").value);
+    const dateTo = parseDateInputValue(document.getElementById("txnDateTo").value);
+
+    filteredTxns = demoTransactions.filter((txn) => {
+      const matchesQuery =
+        !query ||
+        txn.id.toLowerCase().includes(query) ||
+        txn.user.toLowerCase().includes(query);
+      const matchesMethod = !method || txn.method === method;
+      const matchesStatus = !status || txn.status === status;
+
+      let matchesDate = true;
+      if (dateFrom || dateTo) {
+        const txnDate = parseDemoDate(txn.date);
+        if (dateFrom && txnDate < dateFrom) matchesDate = false;
+        if (dateTo && txnDate > dateTo) matchesDate = false;
+      }
+
+      return matchesQuery && matchesMethod && matchesStatus && matchesDate;
+    });
+
+    renderTxns();
+  }
+
+  const panel = document.getElementById("txnPanel");
+  const panelBackdrop = document.getElementById("txnPanelBackdrop");
+
+  function openTxnPanel(txnId) {
+    const txn = demoTransactions.find((t) => t.id === txnId);
+    if (!txn) return;
+
+    document.getElementById("txnPanelContent").innerHTML = `
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs text-slate-500 uppercase font-semibold">Transaction ID</p>
+          <p class="font-mono font-bold text-brand-red text-base">${txn.id}</p>
+        </div>
+        <span class="admin-badge ${statusStyles[txn.status]}">${txn.status}</span>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4">
+        <p class="text-xs text-slate-500 uppercase font-semibold mb-1">User</p>
+        <p class="text-slate-700">${txn.user}</p>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4">
+        <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Amount</p>
+        <p class="font-display font-bold text-brand-red text-lg">৳ ${txn.amount.toLocaleString("en-US")}</p>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4">
+        <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Payment Method</p>
+        <p class="text-slate-700">${txn.method}</p>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4">
+        <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Date</p>
+        <p class="text-slate-700">${txn.date}</p>
+      </div>`;
+
+    panelBackdrop.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      panelBackdrop.classList.add("is-open");
+      panel.classList.add("is-open");
+    });
+    panelBackdrop.setAttribute("aria-hidden", "false");
+    panel.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeTxnPanel() {
+    panelBackdrop.classList.remove("is-open");
+    panel.classList.remove("is-open");
+    panelBackdrop.setAttribute("aria-hidden", "true");
+    panel.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    setTimeout(() => panelBackdrop.classList.add("hidden"), 300);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("txnSearch").addEventListener("input", applyFilters);
+    document.getElementById("txnMethodFilter").addEventListener("change", applyFilters);
+    document.getElementById("txnStatusFilter").addEventListener("change", applyFilters);
+    document.getElementById("txnDateFrom").addEventListener("change", applyFilters);
+    document.getElementById("txnDateTo").addEventListener("change", applyFilters);
+
+    document.getElementById("txnClearFiltersBtn").addEventListener("click", () => {
+      document.getElementById("txnSearch").value = "";
+      document.getElementById("txnMethodFilter").value = "";
+      document.getElementById("txnStatusFilter").value = "";
+      document.getElementById("txnDateFrom").value = "";
+      document.getElementById("txnDateTo").value = "";
+      applyFilters();
+    });
+
+    document.getElementById("closeTxnPanel").addEventListener("click", closeTxnPanel);
+    document.getElementById("txnPanelCloseBtn").addEventListener("click", closeTxnPanel);
+    panelBackdrop.addEventListener("click", closeTxnPanel);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeTxnPanel();
+    });
+
+    renderStats();
+    renderTxns();
+  });
+})();
+
+/* =========================================================================
+   Manage Codes / Vouchers page — demo data + rendering
+   Guarded: only runs if #codesTableBody exists (codes.html only).
+   ========================================================================= */
+(() => {
+  "use strict";
+
+  if (!document.getElementById("codesTableBody")) return;
+
+  const demoCodes = [
+    { id: "C1001", serial: 1, code: "AT7X-K92M-QP4L", price: 100, status: "used", assignedUser: "Rafiul Islam" },
+    { id: "C1002", serial: 2, code: "AT7X-B31N-VD8R", price: 100, status: "unused", assignedUser: null },
+    { id: "C1003", serial: 3, code: "AT7X-J45T-ZC2W", price: 200, status: "unused", assignedUser: null },
+    { id: "C1004", serial: 4, code: "AT7X-M88P-XL5Y", price: 200, status: "used", assignedUser: "Sumaiya Akter" },
+    { id: "C1005", serial: 5, code: "AT7X-D19S-HN3K", price: 50, status: "unused", assignedUser: null },
+    { id: "C1006", serial: 6, code: "AT7X-R64F-TB9J", price: 50, status: "used", assignedUser: "Tanvir Ahmed" },
+    { id: "C1007", serial: 7, code: "AT7X-W27G-YQ6M", price: 500, status: "unused", assignedUser: null },
+    { id: "C1008", serial: 8, code: "AT7X-N53C-LP1V", price: 100, status: "unused", assignedUser: null },
+    { id: "C1009", serial: 9, code: "AT7X-E76H-JD4X", price: 300, status: "used", assignedUser: "Nusrat Jahan" },
+    { id: "C1010", serial: 10, code: "AT7X-U82Q-WK7Z", price: 100, status: "unused", assignedUser: null },
+  ];
+
+  let filteredCodes = [...demoCodes];
+  let nextSerial = demoCodes.length + 1;
+
+  const statusStyles = {
+    unused: "bg-emerald-50 text-emerald-600",
+    used: "bg-slate-100 text-slate-500",
+  };
+
+  function generateCodeString() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const randomBlock = () =>
+      Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    return `AT7X-${randomBlock()}-${randomBlock()}`;
+  }
+
+  function renderStats() {
+    const total = demoCodes.length;
+    const used = demoCodes.filter((c) => c.status === "used").length;
+    const unused = demoCodes.filter((c) => c.status === "unused").length;
+    const unusedValue = demoCodes.filter((c) => c.status === "unused").reduce((sum, c) => sum + c.price, 0);
+
+    document.getElementById("statTotalCodes").textContent = total.toLocaleString("en-US");
+    document.getElementById("statUsedCodes").textContent = used.toLocaleString("en-US");
+    document.getElementById("statUnusedCodes").textContent = unused.toLocaleString("en-US");
+    document.getElementById("statUnusedValue").textContent = `৳ ${unusedValue.toLocaleString("en-US")}`;
+  }
+
+  function renderCodes() {
+    const tbody = document.getElementById("codesTableBody");
+    const table = document.querySelector(".admin-table");
+    const noCodesMessage = document.getElementById("noCodesMessage");
+    document.getElementById("codeCount").textContent = `${filteredCodes.length} of ${demoCodes.length} codes`;
+
+    if (filteredCodes.length === 0) {
+      tbody.innerHTML = "";
+      table.classList.add("hidden");
+      noCodesMessage.classList.remove("hidden");
+      return;
+    }
+
+    table.classList.remove("hidden");
+    noCodesMessage.classList.add("hidden");
+
+    tbody.innerHTML = filteredCodes
+      .map(
+        (item) => `
+        <tr>
+          <td class="text-slate-500">#${item.serial}</td>
+          <td class="font-mono text-xs font-semibold text-slate-800">${item.code}</td>
+          <td class="font-semibold text-slate-800">৳ ${item.price.toLocaleString("en-US")}</td>
+          <td><span class="admin-badge ${statusStyles[item.status]}">${item.status}</span></td>
+          <td class="text-slate-500">${item.assignedUser || "—"}</td>
+          <td>
+            <div class="flex items-center justify-end gap-1.5">
+              <button type="button" class="admin-action-btn copy-code-btn" data-code-id="${item.id}" aria-label="Copy code">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2" /><path stroke-linecap="round" d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+              </button>
+              <button type="button" class="admin-action-btn is-reject delete-code-btn" data-code-id="${item.id}" aria-label="Delete code">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" /></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`
+      )
+      .join("");
+
+    tbody.querySelectorAll(".copy-code-btn").forEach((btn) => {
+      btn.addEventListener("click", () => copyCode(btn.getAttribute("data-code-id"), btn));
+    });
+    tbody.querySelectorAll(".delete-code-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = demoCodes.find((c) => c.id === btn.getAttribute("data-code-id"));
+        openDeleteConfirm(item?.code, item?.id);
+      });
+    });
+  }
+
+  function copyCode(codeId, btn) {
+    const item = demoCodes.find((c) => c.id === codeId);
+    if (!item) return;
+    navigator.clipboard?.writeText(item.code).catch(() => {});
+    const original = btn.innerHTML;
+    btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>`;
+    btn.classList.add("is-approve");
+    setTimeout(() => {
+      btn.innerHTML = original;
+      btn.classList.remove("is-approve");
+    }, 1200);
+  }
+
+  function applyFilters() {
+    const query = document.getElementById("codeSearch").value.trim().toLowerCase();
+    const status = document.getElementById("codeStatusFilter").value;
+
+    filteredCodes = demoCodes.filter((item) => {
+      const matchesQuery =
+        !query ||
+        item.code.toLowerCase().includes(query) ||
+        String(item.serial).includes(query) ||
+        (item.assignedUser || "").toLowerCase().includes(query);
+      const matchesStatus = !status || item.status === status;
+      return matchesQuery && matchesStatus;
+    });
+
+    renderCodes();
+  }
+
+  const generateModal = document.getElementById("generateCodeModal");
+  const generateForm = document.getElementById("generateCodeForm");
+
+  function openGenerateModal() {
+    document.getElementById("generateCodePrice").value = "";
+    document.getElementById("generateCodeQty").value = "1";
+    generateModal.classList.remove("hidden");
+  }
+
+  function closeGenerateModal() {
+    generateModal.classList.add("hidden");
+    generateForm.reset();
+  }
+
+  const deleteConfirmModal = document.getElementById("deleteConfirmModal");
+  let pendingDeleteId = null;
+
+  function openDeleteConfirm(codeLabel, codeId) {
+    pendingDeleteId = codeId || null;
+    document.getElementById("deleteConfirmText").textContent = `"${codeLabel || "this code"}" কোডটি ডিলিট করতে চান?`;
+    deleteConfirmModal.classList.remove("hidden");
+  }
+
+  function closeDeleteConfirm() {
+    deleteConfirmModal.classList.add("hidden");
+    pendingDeleteId = null;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("codeSearch").addEventListener("input", applyFilters);
+    document.getElementById("codeStatusFilter").addEventListener("change", applyFilters);
+
+    document.getElementById("generateCodeBtn").addEventListener("click", openGenerateModal);
+    document.getElementById("closeGenerateCodeModal").addEventListener("click", closeGenerateModal);
+    document.getElementById("cancelGenerateCodeBtn").addEventListener("click", closeGenerateModal);
+    generateModal.addEventListener("click", (e) => { if (e.target === generateModal) closeGenerateModal(); });
+
+    generateForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const price = Number(document.getElementById("generateCodePrice").value) || 0;
+      const qty = Math.max(1, Math.min(50, Number(document.getElementById("generateCodeQty").value) || 1));
+
+      for (let i = 0; i < qty; i++) {
+        demoCodes.push({
+          id: `C${1000 + demoCodes.length + 1}`,
+          serial: nextSerial++,
+          code: generateCodeString(),
+          price,
+          status: "unused",
+          assignedUser: null,
+        });
+      }
+
+      console.info("[demo] Generated code(s) (no backend wired yet)", { price, qty });
+      closeGenerateModal();
+      applyFilters();
+      renderStats();
+    });
+
+    document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteConfirm);
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      if (pendingDeleteId) {
+        const index = demoCodes.findIndex((c) => c.id === pendingDeleteId);
+        if (index !== -1) demoCodes.splice(index, 1);
+      }
+      closeDeleteConfirm();
+      applyFilters();
+      renderStats();
+    });
+    deleteConfirmModal.addEventListener("click", (e) => { if (e.target === deleteConfirmModal) closeDeleteConfirm(); });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      closeGenerateModal();
+      closeDeleteConfirm();
+    });
+
+    renderStats();
+    renderCodes();
+  });
+})();
