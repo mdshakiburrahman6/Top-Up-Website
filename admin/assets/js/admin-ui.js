@@ -68,6 +68,7 @@
 (() => {
   "use strict";
 
+  // Page guard — bail out immediately on any page that isn't the dashboard.
   if (!document.getElementById("statCardsGrid")) return;
 
   const demoStats = [
@@ -251,6 +252,7 @@
 (() => {
   "use strict";
 
+  // Page guard — bail out immediately on any page that isn't Manage Orders.
   if (!document.getElementById("ordersTableBody")) return;
 
   const demoOrders = [
@@ -489,6 +491,7 @@
 (() => {
   "use strict";
 
+  // Page guard — bail out immediately on any page that isn't Products.
   if (!document.getElementById("categoryList")) return;
 
   const demoCategories = [
@@ -552,6 +555,9 @@
 
   const expandedIds = new Set([demoCategories[0].id]);
 
+  // Discount is stored as a percentage (0 = no discount). This computes the
+  // final price a customer would pay; swap for server-calculated values once
+  // there's a real backend.
   function getFinalPrice(pkg) {
     const discount = Number(pkg.discount) || 0;
     if (discount <= 0) return pkg.price;
@@ -562,6 +568,8 @@
     return demoCategories.find((c) => c.id === categoryId);
   }
 
+  // Resolves the array a package lives in — either a category's own
+  // `packages`, or a specific subcategory's `packages` if subcategoryId is given.
   function findPackageOwner(categoryId, subcategoryId) {
     const category = findCategory(categoryId);
     if (!category) return null;
@@ -574,6 +582,10 @@
     return owner?.packages.find((p) => p.id === packageId) || null;
   }
 
+  /* ---------------------------------------------------------------------
+      Render: a package table (reused for both category-level and
+      subcategory-level package lists).
+      --------------------------------------------------------------------- */
   function renderPackageTable(categoryId, subcategoryId, packages) {
     const subAttr = subcategoryId ? ` data-subcategory-id="${subcategoryId}"` : "";
     return `
@@ -640,6 +652,9 @@
       </div>`;
   }
 
+  /* ---------------------------------------------------------------------
+      Render: category list (with nested subcategories)
+      --------------------------------------------------------------------- */
   function renderCategories() {
     const list = document.getElementById("categoryList");
     document.getElementById("categoryCount").textContent = demoCategories.length;
@@ -773,6 +788,8 @@
       });
     });
 
+    // Visibility toggle acts immediately (like Ban/Unban elsewhere) — it's a
+    // quick action, not a full edit, so it updates the in-memory data live.
     document.querySelectorAll(".toggle-visible-input").forEach((input) => {
       input.addEventListener("change", () => {
         const pkg = findPackage(
@@ -787,6 +804,10 @@
     });
   }
 
+  /* ---------------------------------------------------------------------
+      Category modal (Add / Edit) — includes file-upload image preview.
+      Save just logs the intended payload and closes (no backend wired).
+      --------------------------------------------------------------------- */
   const categoryModal = document.getElementById("categoryModal");
   const categoryForm = document.getElementById("categoryForm");
   const categoryImageFile = document.getElementById("categoryImageFile");
@@ -794,6 +815,8 @@
   const categoryImagePreview = document.getElementById("categoryImagePreview");
   const defaultCategoryImage = "https://placehold.co/80x80";
 
+  // Holds the uploaded image as a base64 data URL for this modal session.
+  // In a real backend this file would be sent as multipart/form-data instead.
   let pendingCategoryImageDataUrl = "";
 
   function readImageFile(file) {
@@ -826,6 +849,9 @@
     categoryImageFileLabel.textContent = "Click to upload image";
   }
 
+  /* ---------------------------------------------------------------------
+      Subcategory modal (Add / Edit)
+      --------------------------------------------------------------------- */
   const subcategoryModal = document.getElementById("subcategoryModal");
   const subcategoryForm = document.getElementById("subcategoryForm");
 
@@ -845,6 +871,9 @@
     subcategoryForm.reset();
   }
 
+  /* ---------------------------------------------------------------------
+      Package modal (Add / Edit) — now also carries stock + visibility.
+      --------------------------------------------------------------------- */
   const packageModal = document.getElementById("packageModal");
   const packageForm = document.getElementById("packageForm");
 
@@ -955,6 +984,7 @@
 (() => {
   "use strict";
 
+  // Page guard — bail out immediately on any page that isn't Manage Users.
   if (!document.getElementById("usersTableBody")) return;
 
   const demoUsers = [
@@ -1174,6 +1204,7 @@
 (() => {
   "use strict";
 
+  // Page guard — bail out immediately on any page that isn't Transactions.
   if (!document.getElementById("txnTableBody")) return;
 
   const demoTransactions = [
@@ -1199,6 +1230,9 @@
     failed: "bg-red-50 text-brand-red",
   };
 
+  // Demo dates look like "10-05-2026, 09:41 AM" (DD-MM-YYYY). This parses
+  // just the date part into a real Date object so the date-range filter
+  // can compare against <input type="date"> values (YYYY-MM-DD).
   function parseDemoDate(dateStr) {
     const [datePart] = dateStr.split(",");
     const [day, month, year] = datePart.trim().split("-").map(Number);
@@ -1391,6 +1425,7 @@
 (() => {
   "use strict";
 
+  // Page guard — bail out immediately on any page that isn't Manage Codes.
   if (!document.getElementById("codesTableBody")) return;
 
   const demoCodes = [
@@ -1414,6 +1449,7 @@
     used: "bg-slate-100 text-slate-500",
   };
 
+  // Random human-friendly voucher code, e.g. "AT7X-2K9M-QP4L".
   function generateCodeString() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const randomBlock = () =>
@@ -1483,6 +1519,8 @@
     });
   }
 
+  // Copies the code text and gives brief visual feedback on the button
+  // itself — no toast system on this page, so this keeps it self-contained.
   function copyCode(codeId, btn) {
     const item = demoCodes.find((c) => c.id === codeId);
     if (!item) return;
@@ -1513,6 +1551,10 @@
     renderCodes();
   }
 
+  /* ---------------------------------------------------------------------
+      Generate New Code modal — creates real (demo, in-memory) entries so
+      the list actually grows. Swap for a real API call later.
+      --------------------------------------------------------------------- */
   const generateModal = document.getElementById("generateCodeModal");
   const generateForm = document.getElementById("generateCodeForm");
 
@@ -1592,5 +1634,228 @@
 
     renderStats();
     renderCodes();
+  });
+})();
+
+/* =========================================================================
+   Notice Management page — demo data + rendering
+   Guarded: only runs if #noticesList exists (notices.html only).
+   ========================================================================= */
+(() => {
+  "use strict";
+
+  // Page guard — bail out immediately on any page that isn't Notice Management.
+  if (!document.getElementById("noticesList")) return;
+
+  let demoNotices = [
+    { id: "N1001", message: "ঈদ উপলক্ষে সকল ডায়মন্ড প্যাকেজে ১০% ছাড়! অফার সীমিত সময়ের জন্য।", type: "promo", active: true, created: "01-05-2026" },
+    { id: "N1002", message: "আগামীকাল রাত ১২টা থেকে ২টা পর্যন্ত সার্ভার মেইনটেন্যান্সের জন্য টপআপ সাময়িকভাবে বন্ধ থাকবে।", type: "warning", active: true, created: "05-05-2026" },
+    { id: "N1003", message: "নতুন পেমেন্ট মেথড হিসেবে Nagad যুক্ত হয়েছে — এখনই ব্যবহার করুন।", type: "info", active: false, created: "12-04-2026" },
+  ];
+
+  const typeStyles = {
+    info: "bg-cyan-50 text-cyan-600",
+    promo: "bg-red-50 text-brand-red",
+    warning: "bg-amber-50 text-amber-600",
+  };
+
+  const typeLabels = { info: "Info", promo: "Promo", warning: "Warning" };
+
+  // "created" is stored as "DD-MM-YYYY" (matches the rest of the admin
+  // panel's date convention). Parsed for comparison, not display.
+  function parseNoticeDate(dateStr) {
+    const [day, month, year] = dateStr.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  /* ---------------------------------------------------------------------
+      Render: homepage banner preview — shows whichever active notice was
+      created most recently, matching how a single red banner slot works
+      on the storefront. Picked by comparing parsed dates rather than by
+      array position, so it stays correct regardless of the order notices
+      were added or edited in.
+      --------------------------------------------------------------------- */
+  function renderPreview() {
+    const preview = document.getElementById("noticePreview");
+    const previewText = document.getElementById("noticePreviewText");
+    const emptyState = document.getElementById("noticePreviewEmpty");
+    const activeNotices = demoNotices.filter((n) => n.active);
+    const mostRecentActive = activeNotices.length
+      ? activeNotices.reduce((latest, n) => (parseNoticeDate(n.created) > parseNoticeDate(latest.created) ? n : latest))
+      : null;
+
+    if (mostRecentActive) {
+      previewText.textContent = mostRecentActive.message;
+      preview.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+    } else {
+      preview.classList.add("hidden");
+      emptyState.classList.remove("hidden");
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+      Render: notices list
+      --------------------------------------------------------------------- */
+  function renderNotices() {
+    const list = document.getElementById("noticesList");
+    const noNoticesMessage = document.getElementById("noNoticesMessage");
+    document.getElementById("noticeCount").textContent = `${demoNotices.length} notice${demoNotices.length === 1 ? "" : "s"}`;
+
+    if (demoNotices.length === 0) {
+      list.innerHTML = "";
+      noNoticesMessage.classList.remove("hidden");
+      renderPreview();
+      return;
+    }
+
+    noNoticesMessage.classList.add("hidden");
+
+    list.innerHTML = demoNotices
+      .map(
+        (notice) => `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="admin-badge ${typeStyles[notice.type]}">${typeLabels[notice.type]}</span>
+              <span class="text-xs text-slate-400">${notice.created}</span>
+            </div>
+            <p class="text-sm text-slate-700 truncate">${notice.message}</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <label class="admin-switch" title="${notice.active ? "Active" : "Inactive"}">
+              <input type="checkbox" class="toggle-active-input" data-notice-id="${notice.id}" ${notice.active ? "checked" : ""} />
+              <span class="admin-switch-track"></span>
+            </label>
+            <button type="button" class="admin-action-btn edit-notice-btn" data-notice-id="${notice.id}" aria-label="Edit notice">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
+            </button>
+            <button type="button" class="admin-action-btn is-reject delete-notice-btn" data-notice-id="${notice.id}" aria-label="Delete notice">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" /></svg>
+            </button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".toggle-active-input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const notice = demoNotices.find((n) => n.id === input.getAttribute("data-notice-id"));
+        if (!notice) return;
+        notice.active = input.checked;
+        renderPreview();
+      });
+    });
+    list.querySelectorAll(".edit-notice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openNoticeModal(btn.getAttribute("data-notice-id")));
+    });
+    list.querySelectorAll(".delete-notice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const notice = demoNotices.find((n) => n.id === btn.getAttribute("data-notice-id"));
+        openDeleteConfirm(notice);
+      });
+    });
+
+    renderPreview();
+  }
+
+  /* ---------------------------------------------------------------------
+      Add / Edit Notice modal
+      --------------------------------------------------------------------- */
+  const noticeModal = document.getElementById("noticeModal");
+  const noticeForm = document.getElementById("noticeForm");
+
+  function openNoticeModal(noticeId) {
+    const notice = demoNotices.find((n) => n.id === noticeId);
+    document.getElementById("noticeModalTitle").textContent = notice ? "Edit Notice" : "Add Notice";
+    document.getElementById("noticeMessageInput").value = notice?.message || "";
+    document.getElementById("noticeActiveInput").checked = notice ? notice.active : true;
+
+    const typeToSelect = notice?.type || "promo";
+    noticeForm.querySelectorAll('input[name="noticeType"]').forEach((radio) => {
+      radio.checked = radio.value === typeToSelect;
+    });
+
+    noticeForm.dataset.editingId = noticeId || "";
+    noticeModal.classList.remove("hidden");
+  }
+
+  function closeNoticeModal() {
+    noticeModal.classList.add("hidden");
+    noticeForm.reset();
+  }
+
+  /* ---------------------------------------------------------------------
+      Delete confirm modal
+      --------------------------------------------------------------------- */
+  const deleteConfirmModal = document.getElementById("deleteConfirmModal");
+  let pendingDeleteId = null;
+
+  function openDeleteConfirm(notice) {
+    pendingDeleteId = notice?.id || null;
+    const preview = notice?.message ? `"${notice.message.slice(0, 40)}${notice.message.length > 40 ? "…" : ""}"` : "this notice";
+    document.getElementById("deleteConfirmText").textContent = `${preview} নোটিশটি ডিলিট করতে চান?`;
+    deleteConfirmModal.classList.remove("hidden");
+  }
+
+  function closeDeleteConfirm() {
+    deleteConfirmModal.classList.add("hidden");
+    pendingDeleteId = null;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("addNoticeBtn").addEventListener("click", () => openNoticeModal(null));
+    document.getElementById("closeNoticeModal").addEventListener("click", closeNoticeModal);
+    document.getElementById("cancelNoticeBtn").addEventListener("click", closeNoticeModal);
+    noticeModal.addEventListener("click", (e) => { if (e.target === noticeModal) closeNoticeModal(); });
+
+    noticeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const message = document.getElementById("noticeMessageInput").value.trim();
+      if (!message) return;
+
+      const type = noticeForm.querySelector('input[name="noticeType"]:checked')?.value || "promo";
+      const active = document.getElementById("noticeActiveInput").checked;
+      const editingId = noticeForm.dataset.editingId;
+
+      if (editingId) {
+        const notice = demoNotices.find((n) => n.id === editingId);
+        if (notice) {
+          notice.message = message;
+          notice.type = type;
+          notice.active = active;
+        }
+      } else {
+        demoNotices.unshift({
+          id: `N${1000 + demoNotices.length + 1}`,
+          message,
+          type,
+          active,
+          created: new Date().toLocaleDateString("en-GB").split("/").join("-"),
+        });
+      }
+
+      console.info("[demo] Notice saved (no backend wired yet)", { editingId: editingId || "(new notice)", message, type, active });
+      closeNoticeModal();
+      renderNotices();
+    });
+
+    document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteConfirm);
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      if (pendingDeleteId) {
+        demoNotices = demoNotices.filter((n) => n.id !== pendingDeleteId);
+      }
+      closeDeleteConfirm();
+      renderNotices();
+    });
+    deleteConfirmModal.addEventListener("click", (e) => { if (e.target === deleteConfirmModal) closeDeleteConfirm(); });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      closeNoticeModal();
+      closeDeleteConfirm();
+    });
+
+    renderNotices();
   });
 })();

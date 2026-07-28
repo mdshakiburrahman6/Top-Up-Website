@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notice Management | Alif Topup Admin</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared admin stylesheet -->
+  <link rel="stylesheet" href="/admin/assets/css/admin.css" />
+
+  <script>
+    // Same theme tokens as every other admin page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased">
+
+  <div class="admin-shell">
+
+    <!-- ============================= SIDEBAR ============================= -->
+    <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop lg:hidden"></div>
+
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="flex items-center justify-between px-5 py-5">
+        <a href="/admin/dashboard.html" class="flex items-center gap-2">
+          <img src="https://placehold.co/36x36/22d3ee/0b1130?text=A" alt="Alif Topup logo" class="w-9 h-9 rounded-md object-cover" />
+          <span class="font-display font-bold text-base tracking-wide text-white">
+            ALIF<span class="text-cyan-400">TOPUP</span>
+            <span class="block text-[10px] font-medium tracking-widest text-slate-400 -mt-0.5">ADMIN PANEL</span>
+          </span>
+        </a>
+        <button id="sidebarCloseBtn" aria-label="Close menu" class="lg:hidden text-slate-400 hover:text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto py-2">
+        <a href="/admin/dashboard.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
+          Dashboard
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/orders.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-6-4-6 4V3Z" /><path stroke-linecap="round" d="M9 8h6M9 12h6" /></svg>
+          Manage Orders
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/products.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 8-9-5-9 5 9 5 9-5Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 8v8l9 5 9-5V8M12 13v8" /></svg>
+          Products / Categories
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/users.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5" /><path stroke-linecap="round" d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" /><path stroke-linecap="round" d="M16.5 4.7a3.5 3.5 0 0 1 0 6.6M20 20c0-3.1-2.1-5.7-5-6.3" /></svg>
+          Manage Users
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/transactions.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2" /><path stroke-linecap="round" d="M2 10h20M6 15h4" /></svg>
+          Manage Transactions
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/codes.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4" /><path stroke-linecap="round" stroke-linejoin="round" d="m11 12 8-8M16 4h4v4M13 9l2 2" /></svg>
+          Manage Codes
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/notices.html" class="admin-nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11v2a2 2 0 0 0 2 2h1l3 5h2l-1-5h4l6 3V6l-6 3H6a2 2 0 0 0-2 2Z" /></svg>
+          Notice Management
+          <span class="admin-nav-dot"></span>
+        </a>
+        <a href="/admin/settings.html" class="admin-nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.96 19a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.96 1.7 1.7 0 0 0 4.26 7.1l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z" /></svg>
+          Admin Settings
+          <span class="admin-nav-dot"></span>
+        </a>
+      </nav>
+
+      <div class="px-5 py-4 border-t border-white/10">
+        <p class="text-[11px] text-slate-500">© aliftopup 2026 · Admin v1.0</p>
+      </div>
+    </aside>
+
+    <!-- ============================= MAIN AREA ============================= -->
+    <div class="admin-main flex-1 min-w-0 flex flex-col">
+
+      <!-- Topbar -->
+      <header class="admin-topbar">
+        <div class="flex items-center justify-between gap-4 px-4 sm:px-6 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="sidebarOpenBtn" aria-label="Open menu" class="lg:hidden admin-icon-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 truncate">Notice Management</h1>
+              <p class="text-xs text-slate-400 hidden sm:block">হোমপেজের নোটিশ ব্যানার যোগ, সম্পাদনা ও পরিচালনা করুন</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button class="admin-icon-btn relative" aria-label="Notifications">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 8.5a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5s1.5-1.5 1.5-5.5Z" /><path stroke-linecap="round" d="M10 18a2 2 0 0 0 4 0" />
+              </svg>
+              <span class="admin-notif-dot"></span>
+            </button>
+
+            <div class="relative">
+              <button id="adminMenuTrigger" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-slate-100 transition-colors">
+                <img src="https://placehold.co/36x36/0b1130/22d3ee?text=A" alt="Admin avatar" class="w-8 h-8 rounded-full object-cover" />
+                <span class="hidden sm:block text-left leading-tight">
+                  <span class="block text-sm font-semibold text-slate-800">Alif Admin</span>
+                  <span class="block text-[11px] text-slate-400">Super Admin</span>
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+
+              <div id="adminMenuDropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50">
+                <a href="/admin/settings.html" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" /></svg>
+                  Account Settings
+                </a>
+                <a href="/index.html" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                  Logout
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="flex-1 px-4 sm:px-6 py-6 space-y-5">
+
+        <!-- Live preview of the homepage banner -->
+        <section>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Homepage Preview</p>
+          <div id="noticePreview" class="rounded-xl bg-brand-red text-white text-sm font-medium px-4 py-3 text-center hidden">
+            <span id="noticePreviewText"></span>
+          </div>
+          <div id="noticePreviewEmpty" class="rounded-xl border border-dashed border-slate-300 text-slate-400 text-sm px-4 py-3 text-center">
+            কোনো নোটিশ বর্তমানে সক্রিয় নেই — হোমপেজে কোনো ব্যানার দেখানো হবে না।
+          </div>
+        </section>
+
+        <!-- Add button -->
+        <div class="flex justify-end">
+          <button id="addNoticeBtn" type="button" class="flex items-center justify-center gap-1.5 bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
+            Add Notice
+          </button>
+        </div>
+
+        <!-- Notices list -->
+        <section class="admin-card overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <h2 class="font-display font-bold text-slate-900">All Notices</h2>
+            <span id="noticeCount" class="text-xs font-medium text-slate-400">0 notices</span>
+          </div>
+
+          <div id="noticesList" class="divide-y divide-slate-100"></div>
+
+          <p id="noNoticesMessage" class="hidden text-center text-sm text-slate-400 py-10">
+            এখনো কোনো নোটিশ যোগ করা হয়নি — "Add Notice" বাটনে ক্লিক করে শুরু করুন।
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================= ADD / EDIT NOTICE MODAL ============================= -->
+  <div id="noticeModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4" aria-hidden="true">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h2 id="noticeModalTitle" class="font-display font-bold text-slate-900">Add Notice</h2>
+        <button id="closeNoticeModal" type="button" aria-label="Close" class="text-slate-400 hover:text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="noticeForm" novalidate class="px-5 py-4 space-y-4">
+        <div>
+          <label for="noticeMessageInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Notice Message</label>
+          <textarea id="noticeMessageInput" rows="3" placeholder="e.g. ঈদ উপলক্ষে সকল ডায়মন্ড প্যাকেজে ১০% ছাড়!" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 resize-none"></textarea>
+        </div>
+
+        <div>
+          <span class="block text-sm font-semibold text-slate-700 mb-1.5">Notice Type</span>
+          <div class="flex gap-2">
+            <label class="flex-1">
+              <input type="radio" name="noticeType" value="info" class="peer sr-only" />
+              <span class="block text-center text-sm font-semibold rounded-lg border border-slate-300 py-2 cursor-pointer peer-checked:bg-cyan-50 peer-checked:border-cyan-400 peer-checked:text-cyan-600 transition-colors">Info</span>
+            </label>
+            <label class="flex-1">
+              <input type="radio" name="noticeType" value="promo" class="peer sr-only" checked />
+              <span class="block text-center text-sm font-semibold rounded-lg border border-slate-300 py-2 cursor-pointer peer-checked:bg-red-50 peer-checked:border-brand-red peer-checked:text-brand-red transition-colors">Promo</span>
+            </label>
+            <label class="flex-1">
+              <input type="radio" name="noticeType" value="warning" class="peer sr-only" />
+              <span class="block text-center text-sm font-semibold rounded-lg border border-slate-300 py-2 cursor-pointer peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:text-amber-600 transition-colors">Warning</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border border-slate-200 rounded-lg px-3.5 py-2.5">
+          <span class="text-sm font-semibold text-slate-700">Active (visible on homepage)</span>
+          <label class="admin-switch">
+            <input type="checkbox" id="noticeActiveInput" checked />
+            <span class="admin-switch-track"></span>
+          </label>
+        </div>
+
+        <div class="flex gap-3 pt-1">
+          <button type="button" id="cancelNoticeBtn" class="flex-1 border border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Cancel</button>
+          <button type="submit" class="flex-1 bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-2.5 text-sm transition-colors">Save Notice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================= DELETE CONFIRM MODAL ============================= -->
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4" aria-hidden="true">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-sm w-full p-5 text-center">
+      <div class="w-11 h-11 rounded-full bg-red-50 text-brand-red flex items-center justify-center mx-auto mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" /></svg>
+      </div>
+      <p id="deleteConfirmText" class="text-sm text-slate-700 mb-5">Delete this notice?</p>
+      <div class="flex gap-3">
+        <button type="button" id="cancelDeleteBtn" class="flex-1 border border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="flex-1 bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-2.5 text-sm transition-colors">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared admin UI behavior + all page-specific logic -->
+  <script src="/admin/assets/js/admin-ui.js"></script>
+
+</body>
+</html>
