@@ -1859,3 +1859,133 @@
     renderNotices();
   });
 })();
+
+/* =========================================================================
+   Admin Settings page — demo data + rendering
+   Guarded: only runs if #settingsForm exists (settings.html only).
+   ========================================================================= */
+(() => {
+  "use strict";
+
+  // Page guard — bail out immediately on any page that isn't Settings.
+  if (!document.getElementById("settingsForm")) return;
+
+  const demoGateways = [
+    {
+      id: "wallet-pay",
+      name: "Wallet Pay",
+      description: "Alif Topup wallet balance দিয়ে সরাসরি পেমেন্ট",
+      enabled: true,
+    },
+    {
+      id: "instant-pay",
+      name: "Instant Pay",
+      description: "bKash/Nagad instant checkout, তাৎক্ষণিক পেমেন্ট",
+      enabled: true,
+    },
+    {
+      id: "bkash",
+      name: "bKash Personal",
+      description: "Personal bKash নাম্বারে সরাসরি Send Money",
+      enabled: true,
+    },
+    {
+      id: "nagad",
+      name: "Nagad Personal",
+      description: "Personal Nagad নাম্বারে সরাসরি Send Money",
+      enabled: false,
+    },
+  ];
+
+  /* ---------------------------------------------------------------------
+      Render: payment gateway toggle list
+      --------------------------------------------------------------------- */
+  function renderGateways() {
+    const list = document.getElementById("gatewaysList");
+    list.innerHTML = demoGateways
+      .map(
+        (gateway) => `
+        <div class="flex items-center justify-between gap-3 py-3.5">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-800">${gateway.name}</p>
+            <p class="text-xs text-slate-400 mt-0.5">${gateway.description}</p>
+          </div>
+          <label class="admin-switch" title="${gateway.enabled ? "Enabled — click to disable" : "Disabled — click to enable"}">
+            <input type="checkbox" class="toggle-gateway-input" data-gateway-id="${gateway.id}" ${gateway.enabled ? "checked" : ""} />
+            <span class="admin-switch-track"></span>
+          </label>
+        </div>`
+      )
+      .join("");
+
+    // Toggles act immediately on the in-memory list (same pattern as the
+    // package visibility switch on products.html) — no separate save step
+    // needed for this part; the form's Save Changes button below is what
+    // would eventually persist everything together to a real backend.
+    list.querySelectorAll(".toggle-gateway-input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const gateway = demoGateways.find((g) => g.id === input.getAttribute("data-gateway-id"));
+        if (!gateway) return;
+        gateway.enabled = input.checked;
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+      Logo upload preview — same FileReader pattern used for category
+      images on products.html. No file is actually uploaded anywhere; it's
+      only held in memory as a data URL for the live preview.
+      --------------------------------------------------------------------- */
+  function initLogoUpload() {
+    const logoInput = document.getElementById("siteLogoInput");
+    const logoPreview = document.getElementById("siteLogoPreview");
+
+    logoInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        logoPreview.src = loadEvent.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+      Save Changes — demo only. Logs the full settings payload and shows a
+      dismissing success banner. Swap for a real API call later.
+      --------------------------------------------------------------------- */
+  function initSettingsForm() {
+    const form = document.getElementById("settingsForm");
+    const savedBanner = document.getElementById("settingsSavedBanner");
+    let bannerTimeout = null;
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      console.info("[demo] Settings saved (no backend wired yet)", {
+        siteName: document.getElementById("siteNameInput").value,
+        tagline: document.getElementById("siteTaglineInput").value,
+        supportPhone: document.getElementById("supportPhoneInput").value,
+        supportWhatsapp: document.getElementById("supportWhatsappInput").value,
+        supportEmail: document.getElementById("supportEmailInput").value,
+        supportFacebook: document.getElementById("supportFacebookInput").value,
+        gateways: demoGateways.map(({ id, enabled }) => ({ id, enabled })),
+      });
+
+      savedBanner.classList.remove("hidden");
+      savedBanner.classList.add("flex");
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        savedBanner.classList.add("hidden");
+        savedBanner.classList.remove("flex");
+      }, 3000);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderGateways();
+    initLogoUpload();
+    initSettingsForm();
+  });
+})();
