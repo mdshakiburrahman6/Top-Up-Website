@@ -444,6 +444,39 @@
     });
   }
 
+  /* ----------------------------------------------------------------------
+     Forgot Password page (auth/forgot-password.html)
+     Frontend only — no validation, no real email/reset-token logic. The
+     submit handler swaps the request form for a "check your email" state
+     unconditionally; the real version should only do that after a
+     successful API call, and show an error state on failure instead.
+     ---------------------------------------------------------------------- */
+  function initForgotPasswordPage() {
+    const form = document.getElementById("forgotPasswordForm");
+    if (!form) return;
+
+    const requestState = document.getElementById("forgotPasswordRequestState");
+    const sentState = document.getElementById("forgotPasswordSentState");
+    const sentEmailLabel = document.getElementById("forgotPasswordSentEmail");
+    const emailInput = document.getElementById("forgotPasswordEmail");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = emailInput.value;
+      console.info("[demo] Forgot-password submitted (no backend wired yet)", { email });
+
+      sentEmailLabel.textContent = email || "your email";
+      requestState.classList.add("hidden");
+      sentState.classList.remove("hidden");
+    });
+
+    document.getElementById("forgotPasswordResendBtn")?.addEventListener("click", () => {
+      sentState.classList.add("hidden");
+      requestState.classList.remove("hidden");
+      emailInput.focus();
+    });
+  }
+
   function initProfilePage() {
     const statsGrid = document.getElementById("profileStatsGrid");
     if (!statsGrid) return;
@@ -1004,6 +1037,7 @@
     initCategoryPage();
     initLoginPage();
     initRegisterPage();
+    initForgotPasswordPage();
     initProfilePage();
     initCodesPage();
     initTransactionsPage();
