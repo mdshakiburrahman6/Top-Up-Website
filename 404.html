@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found | Alif Topup</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet — same file used across every page -->
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script>
+    // Same theme tokens as every other page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- ============================= HEADER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/header.html by loadPartials() in script.js -->
+  <div id="header-placeholder"></div>
+
+  <!-- ============================= 404 CONTENT ============================= -->
+  <main class="flex-1 flex items-center justify-center px-4 py-16">
+    <div class="max-w-md w-full text-center">
+      <!-- Big glitchy 404 mark, matches the site's neon/gaming accent colors -->
+      <p class="font-display font-extrabold text-7xl sm:text-8xl leading-none mb-4">
+        <span class="text-brand-red">4</span><span class="text-cyan-400">0</span><span class="text-brand-red">4</span>
+      </p>
+
+      <h1 class="font-display font-bold text-xl sm:text-2xl text-slate-900 mb-2">
+        পেজটি খুঁজে পাওয়া যায়নি
+      </h1>
+      <p class="text-sm text-slate-500 mb-8">
+        যে পেজটি খুঁজছেন সেটি সরানো হয়েছে, নাম বদলেছে, অথবা কখনোই এখানে ছিল না।
+        <br class="hidden sm:block" />
+        Sorry, the page you're looking for doesn't exist.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a
+          href="/index.html"
+          class="w-full sm:w-auto bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg px-6 py-3 text-sm transition-colors"
+        >
+          Go to Homepage
+        </a>
+        <a
+          href="/contact.html"
+          class="w-full sm:w-auto border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg px-6 py-3 text-sm transition-colors"
+        >
+          Contact Support
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================= FOOTER (shared partial) ============================= -->
+  <!-- Populated at runtime from /include/footer.html by loadPartials() in script.js -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Shared application logic — same file as every other page -->
+  <script src="/assets/js/script.js"></script>
+</body>
+</html>
