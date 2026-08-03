@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | Alif Topup Admin</title>
+
+  <!-- Tailwind CSS (CDN build for rapid prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali text, Oxanium for the gamer-style display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shared admin stylesheet — brand tokens (navy/red/cyan) only; the
+       sidebar/topbar/table classes in here aren't used on this page since
+       there's no admin-shell before login. -->
+  <link rel="stylesheet" href="/admin/assets/css/admin.css" />
+
+  <script>
+    // Same theme tokens as every other admin page — keep in sync
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Oxanium", "sans-serif"],
+            body: ["Hind Siliguri", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              navy: "#0b1130",
+              navyLight: "#121a45",
+              red: "#e21f1f",
+              cyan: "#22d3ee",
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-body antialiased min-h-screen flex items-center justify-center px-4 py-10" style="background: radial-gradient(circle at top, #121a45, #0b1130 65%);">
+
+  <!--
+    Frontend only — no validation, no real auth check. required/pattern
+    attributes are intentionally left off the inputs so this never fights
+    with whatever PHP-side session/role check gets added later (which
+    should redirect here on failed/missing admin auth, and to
+    /admin/dashboard.html on success).
+  -->
+  <div class="w-full max-w-sm">
+
+    <!-- Brand mark -->
+    <div class="flex flex-col items-center gap-2 mb-6">
+      <img src="https://placehold.co/48x48/22d3ee/0b1130?text=A" alt="Alif Topup logo" class="w-12 h-12 rounded-lg object-cover" />
+      <span class="font-display font-bold text-lg tracking-wide text-white">
+        ALIF<span class="text-cyan-400">TOPUP</span>
+      </span>
+      <span class="text-[11px] font-semibold tracking-widest text-slate-400 uppercase -mt-1">Admin Panel</span>
+    </div>
+
+    <!-- Login card -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-8">
+      <h1 class="font-display font-bold text-xl text-slate-900 mb-1">Admin Login</h1>
+      <p class="text-sm text-slate-500 mb-6">এই প্যানেলে শুধুমাত্র অথরাইজড অ্যাডমিনদের প্রবেশাধিকার আছে।</p>
+
+      <form id="adminLoginForm" novalidate class="space-y-4">
+        <div>
+          <label for="adminLoginEmail" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+          <input
+            id="adminLoginEmail"
+            name="email"
+            type="email"
+            placeholder="admin@aliftopup.com"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+          />
+        </div>
+
+        <div>
+          <label for="adminLoginPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+          <input
+            id="adminLoginPassword"
+            name="password"
+            type="password"
+            placeholder="Password"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+          />
+        </div>
+
+        <button type="submit" class="w-full bg-brand-red hover:bg-red-600 text-white font-semibold rounded-lg py-3 transition-colors">
+          Login to Admin Panel
+        </button>
+      </form>
+
+      <!-- Demo-only notice, shown after submit -->
+      <p id="adminLoginDemoNotice" class="hidden mt-4 text-xs text-center text-slate-400">
+        Demo only — no backend wired yet. Check the console for the submitted payload.
+      </p>
+    </div>
+
+    <a href="/index.html" class="block text-center text-sm text-slate-400 hover:text-slate-200 mt-6 transition-colors">
+      ← Back to Store
+    </a>
+  </div>
+
+  <script>
+    // Frontend only — logs the payload and shows a small demo notice.
+    // Swap for a real submit handler once a PHP session/role check exists:
+    // on success, redirect to /admin/dashboard.html; on failure, show a
+    // real error message here instead of the demo notice below.
+    document.getElementById("adminLoginForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      console.info("[demo] Admin login submitted (no backend wired yet)", {
+        email: document.getElementById("adminLoginEmail").value,
+        password: document.getElementById("adminLoginPassword").value,
+      });
+      document.getElementById("adminLoginDemoNotice").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
